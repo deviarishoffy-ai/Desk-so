@@ -1,257 +1,2389 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DESK STOK OPNAME</title>
-    <!-- Tailwind CSS untuk Desain UI Modern -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- SheetJS untuk memproses Excel langsung dari Browser -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FarmaPlan: Perencanaan Bulanan dan Permintaan ke Gudang</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans (weights 400, 500, 600) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Non-blocking SheetJS for Excel/CSV Read & Write -->
+  <script defer src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+
+  <style>
+    /* =========================================================
+       MERCURY-INSPIRED x CERULEAN BLUE DESIGN TOKENS
+       ========================================================= */
+    :root {
+      --canvas: #F7FBFD;
+      --surface: #FFFFFF;
+      --surface-tint: #EDF6FA;
+      --primary: #0082B3;
+      --primary-action: #006E9C;
+      --primary-hover: #00587E;
+      --primary-tint: rgba(0, 130, 179, 0.10);
+      --primary-tint-hover: rgba(0, 130, 179, 0.16);
+      --ink: #122634;
+      --ink-secondary: #4B6375;
+      --hairline: #DCE7EE;
+
+      /* Semantic Pastel Washes */
+      --safe-bg: #E6F6EF;
+      --safe-text: #0F6A46;
+      --warn-bg: #FEF5E6;
+      --warn-text: #9A5504;
+      --crit-bg: #FDECEC;
+      --crit-text: #B42318;
+      --info-bg: #E6F4FA;
+      --info-text: #00638A;
+
+      /* Whisper-Soft Elevation */
+      --shadow-card: 0 1px 2px rgba(18, 38, 52, 0.03), 0 8px 24px rgba(18, 38, 52, 0.04);
+      --shadow-modal: 0 12px 36px rgba(18, 38, 52, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--canvas);
+      color: var(--ink);
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      font-weight: 400;
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Tabular numbers for all numeric data */
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Mercury-style Eyebrow Labels */
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+      line-height: 1.2;
+    }
+
+    /* Cards & Tonal Surfaces */
+    .m-card {
+      background-color: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .m-card-tint {
+      background-color: var(--surface-tint);
+      border: 1px solid var(--hairline);
+      border-radius: 16px;
+    }
+
+    /* Pill Buttons (Mercury Signature) */
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      min-height: 44px;
+      padding: 0 20px;
+      border-radius: 9999px;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1;
+      transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 120ms ease;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .btn-pill:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background-color: var(--primary-action);
+      color: #FFFFFF;
+      border: 1px solid transparent;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-tint {
+      background-color: var(--primary-tint);
+      color: var(--ink);
+      border: 1px solid transparent;
+    }
+    .btn-tint:hover:not(:disabled) {
+      background-color: var(--primary-tint-hover);
+    }
+
+    .btn-danger-tint {
+      background-color: var(--crit-bg);
+      color: var(--crit-text);
+      border: 1px solid transparent;
+    }
+    .btn-danger-tint:hover:not(:disabled) {
+      background-color: #FBD9D9;
+    }
+
+    .btn-safe {
+      background-color: var(--safe-text);
+      color: #FFFFFF;
+      border: 1px solid transparent;
+    }
+    .btn-safe:hover:not(:disabled) {
+      background-color: #0B5236;
+    }
+
+    /* Inputs & Selects */
+    .m-input {
+      min-height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--hairline);
+      background-color: var(--surface);
+      color: var(--ink);
+      padding: 0 14px;
+      font-size: 14px;
+      transition: border-color 150ms ease, background-color 150ms ease;
+    }
+    .m-input:hover:not(:disabled) {
+      border-color: #B7D2E0;
+    }
+    .m-input:disabled {
+      background-color: var(--surface-tint);
+      color: var(--ink-secondary);
+      cursor: not-allowed;
+    }
+
+    /* Crisp Keyboard Focus Ring (R-32) */
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    label[role="button"]:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    /* Icon Badge Container */
+    .icon-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background-color: var(--surface-tint);
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .icon-badge-sm {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background-color: var(--surface-tint);
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Sticky First Column in Wide Tables */
+    .sticky-col {
+      position: sticky;
+      left: 0;
+      z-index: 10;
+      background-color: var(--surface);
+      box-shadow: 2px 0 8px -2px rgba(18, 38, 52, 0.08);
+    }
+    thead .sticky-col {
+      z-index: 20;
+      background-color: var(--surface-tint);
+    }
+    tbody tr:hover .sticky-col {
+      background-color: #F4FAFD;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--canvas); }
+    ::-webkit-scrollbar-thumb { background: #C2DBE8; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--primary-action); }
+
+    /* Reduced Motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* Print Stylesheet */
+    .print-only { display: none; }
+    @media print {
+      body { background: #FFFFFF !important; color: #000000 !important; }
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+      #print-area { width: 100% !important; margin: 0 !important; padding: 0 !important; }
+      #print-area table { border-collapse: collapse !important; width: 100% !important; font-size: 11px !important; }
+      #print-area th, #print-area td { border: 1px solid #334155 !important; padding: 6px 8px !important; color: #000000 !important; }
+      #print-area th { background-color: #EDF6FA !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
 </head>
-<body class="bg-slate-100 font-sans min-h-screen p-4 md:p-8 text-gray-800">
+<body class="min-h-screen flex flex-col">
 
-    <div class="max-w-6xl mx-auto space-y-6">
-        
-        <!-- Bagian Header -->
-        <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 text-center">
-            <h1 class="text-3xl font-black text-indigo-700 uppercase tracking-widest">Desk Stok Opname</h1>
-            <p class="text-gray-500 mt-2 text-sm">Review dan sinkronisasi selisih fisik LPLPO secara otomatis</p>
+  <!-- ==================== STICKY HEADER ==================== -->
+  <header class="no-print sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-[var(--hairline)]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between gap-3 py-3.5">
+        <!-- Brand Emblem & Single H1 -->
+        <div class="flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-2xl bg-[var(--primary-action)] text-white flex items-center justify-center shrink-0" aria-hidden="true">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m3.75 9v6m3-3H9m1.5-12H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-semibold tracking-tight text-[var(--ink)] leading-snug">FarmaPlan</h1>
+            <p class="text-xs text-[var(--ink-secondary)]">Perencanaan Bulanan dan Permintaan ke Gudang</p>
+          </div>
         </div>
 
-        <!-- Bagian Form Upload -->
-        <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
-            <form id="auditForm" class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <!-- File 1 (LPLPO) -->
-                <div class="space-y-2 bg-indigo-50 p-4 rounded-xl border border-indigo-100">
-                    <label class="block text-sm font-bold text-indigo-900">1. File LPLPO (Master)</label>
-                    <p class="text-xs text-indigo-600 mb-2">Target Sheet: <b>LPLPO</b> <br><i>(Mengambil kolom selisih paling akhir)</i></p>
-                    <input type="file" id="file_lplpo" accept=".xlsx" required
-                        class="block w-full text-sm text-gray-700 bg-white border border-indigo-200 rounded-lg p-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-500 hover:bg-indigo-50/50 transition">
-                </div>
+        <!-- Right Controls: Cloud Sync Pill & Role Switcher -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div id="sync-indicator" role="status" aria-live="polite"
+            class="inline-flex items-center gap-2 px-3.5 min-h-[44px] rounded-full text-xs font-medium bg-[var(--surface-tint)] text-[var(--info-text)] border border-[var(--hairline)]">
+            <span id="sync-dot" class="w-2 h-2 rounded-full bg-[var(--primary)] animate-pulse" aria-hidden="true"></span>
+            <span id="sync-text">Menghubungkan Cloud...</span>
+          </div>
 
-                <!-- File 2 (Stok Opname) -->
-                <div class="space-y-2 bg-purple-50 p-4 rounded-xl border border-purple-100">
-                    <label class="block text-sm font-bold text-purple-900">2. File Stok Opname</label>
-                    <p class="text-xs text-purple-600 mb-2">Target Sheet: <b>LPLPO RI</b> <br><i>(Menghitung kolom Fisik dikurangi LPLPO)</i></p>
-                    <input type="file" id="file_so" accept=".xlsx" required
-                        class="block w-full text-sm text-gray-700 bg-white border border-purple-200 rounded-lg p-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-purple-500 hover:bg-purple-50/50 transition">
-                </div>
-
-                <!-- Tombol Submit -->
-                <div class="md:col-span-2 flex flex-col items-center mt-2">
-                    <button type="submit" id="btnSubmit"
-                        class="w-full md:w-1/2 bg-indigo-600 text-white font-bold py-3 px-6 rounded-xl hover:bg-indigo-700 focus:ring-4 focus:ring-indigo-300 transition-all shadow-md flex justify-center items-center gap-2">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
-                        Proses & Tampilkan Preview
-                    </button>
-                    <!-- Pesan Error -->
-                    <p id="statusMsg" class="mt-4 text-sm font-semibold hidden w-full md:w-1/2 text-center"></p>
-                </div>
-            </form>
+          <div class="inline-flex items-center p-1 rounded-full bg-[var(--surface-tint)] border border-[var(--hairline)]" role="group" aria-label="Pilih Peran Pengguna">
+            <button id="role-pengadaan-btn" type="button" onclick="setRole('pengadaan')" aria-pressed="true"
+              class="inline-flex items-center gap-1.5 px-4 min-h-[38px] rounded-full text-xs font-medium transition-colors bg-[var(--primary-action)] text-white">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
+              </svg>
+              Bagian Pengadaan
+            </button>
+            <button id="role-supervisi-btn" type="button" onclick="setRole('supervisi')" aria-pressed="false"
+              class="inline-flex items-center gap-1.5 px-4 min-h-[38px] rounded-full text-xs font-medium transition-colors text-[var(--ink-secondary)] hover:text-[var(--ink)]">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+              </svg>
+              Supervisi
+            </button>
+          </div>
         </div>
+      </div>
 
-        <!-- Bagian Preview Data Tabel -->
-        <div id="previewSection" class="hidden bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden flex flex-col">
-            <!-- Header Tabel -->
-            <div class="p-5 border-b border-gray-200 flex flex-col md:flex-row justify-between items-center bg-gray-50 gap-4">
-                <div>
-                    <h2 class="text-lg font-bold text-gray-800">Preview Hasil Perbandingan</h2>
-                    <p class="text-sm text-gray-500 mt-1" id="summaryText">Total Data: 0 | SAMA: 0 | BEDA: 0</p>
-                </div>
-                <button id="btnDownload" class="bg-green-600 text-white font-bold py-2.5 px-5 rounded-lg hover:bg-green-700 transition shadow-sm flex items-center gap-2 text-sm">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                    Unduh File Excel
-                </button>
-            </div>
-            
-            <!-- Kontainer Tabel yang bisa di-scroll -->
-            <div class="overflow-x-auto max-h-[600px] overflow-y-auto">
-                <table class="min-w-full text-sm text-left whitespace-nowrap">
-                    <thead class="text-xs text-gray-600 uppercase bg-white sticky top-0 shadow-sm z-10 outline outline-1 outline-gray-200">
-                        <tr>
-                            <th class="px-4 py-3 font-bold">Kode Obat</th>
-                            <th class="px-4 py-3 font-bold">Nama Obat</th>
-                            <th class="px-4 py-3 text-center font-bold bg-indigo-50 text-indigo-800">Selisih<br><span class="text-[10px] font-normal tracking-normal">(LPLPO File 1)</span></th>
-                            <th class="px-4 py-3 text-center font-bold bg-purple-50 text-purple-800">Fisik<br><span class="text-[10px] font-normal tracking-normal">(File 2 LPLPO RI)</span></th>
-                            <th class="px-4 py-3 text-center font-bold bg-purple-50 text-purple-800">LPLPO<br><span class="text-[10px] font-normal tracking-normal">(File 2 LPLPO RI)</span></th>
-                            <th class="px-4 py-3 text-center font-bold bg-purple-100 text-purple-900">Hitung<br><span class="text-[10px] font-normal tracking-normal">(Fisik - LPLPO)</span></th>
-                            <th class="px-4 py-3 text-center font-bold">Status</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tableBody" class="divide-y divide-gray-200 bg-white">
-                        <!-- Baris Data Masuk Kesini via JavaScript -->
-                    </tbody>
-                </table>
-            </div>
+      <!-- Navigation Tabs -->
+      <nav class="flex gap-2 -mb-px overflow-x-auto" aria-label="Navigasi utama">
+        <button id="tab-btn-data" type="button" onclick="switchTab('data')" aria-current="page"
+          class="inline-flex items-center gap-2 px-4 min-h-[46px] text-sm font-medium border-b-2 border-[var(--primary-action)] text-[var(--primary-action)] whitespace-nowrap transition-colors">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+          </svg>
+          Pusat Data
+          <span id="badge-sales-count" class="px-2 py-0.5 text-xs rounded-full bg-[var(--surface-tint)] text-[var(--info-text)] font-medium tabular-nums">0/3 Bln</span>
+        </button>
+
+        <button id="tab-btn-plan" type="button" onclick="switchTab('plan')"
+          class="inline-flex items-center gap-2 px-4 min-h-[46px] text-sm font-medium border-b-2 border-transparent text-[var(--ink-secondary)] hover:text-[var(--ink)] whitespace-nowrap transition-colors">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+          </svg>
+          Perencanaan &amp; Pantauan Stok
+          <span id="badge-total-items" class="px-2 py-0.5 text-xs rounded-full bg-[var(--surface-tint)] text-[var(--ink-secondary)] font-medium tabular-nums">0</span>
+        </button>
+
+        <button id="tab-btn-req" type="button" onclick="switchTab('req')"
+          class="inline-flex items-center gap-2 px-4 min-h-[46px] text-sm font-medium border-b-2 border-transparent text-[var(--ink-secondary)] hover:text-[var(--ink)] whitespace-nowrap transition-colors">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25z" />
+          </svg>
+          Permintaan ke Gudang &amp; Supervisi
+          <span id="badge-req-items" class="px-2 py-0.5 text-xs rounded-full bg-[var(--surface-tint)] text-[var(--info-text)] font-medium tabular-nums">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== SIMULATION BANNER (Honest Disclosure) ==================== -->
+  <div id="simulation-banner" class="hidden no-print bg-[var(--warn-bg)] border-b border-[#F2D5A5] text-[var(--warn-text)]" role="status">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="px-2.5 py-0.5 rounded-full font-semibold bg-[var(--warn-text)] text-white">[DATA SIMULASI]</span>
+        <span>Anda sedang melihat data contoh 3 bulan. Unggah file Excel asli atau hapus data simulasi sebelum membuat permintaan resmi.</span>
+      </div>
+      <button type="button" onclick="openDeleteModal('all', 'Hapus Seluruh Data Cloud?', 'Semua data simulasi akan dihapus permanen.', this)"
+        class="btn-pill min-h-[36px] px-3.5 text-xs bg-white text-[var(--warn-text)] border border-[#E6BE7C] hover:bg-[#FFF9EE]">
+        Hapus Data Simulasi
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== LOADING & ERROR STATES ==================== -->
+  <div id="global-loading" class="no-print max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-10 min-h-[420px]">
+    <div class="m-card p-10 text-center space-y-3">
+      <div class="w-10 h-10 border-[3px] border-[var(--surface-tint)] border-t-[var(--primary-action)] rounded-full animate-spin mx-auto" aria-hidden="true"></div>
+      <p class="text-sm font-medium text-[var(--ink)]">Menghubungkan ke cloud dan menyinkronkan data FarmaPlan...</p>
+      <p class="text-xs text-[var(--ink-secondary)]">Mohon tunggu sebentar hingga data penjualan, stok, dan daftar permintaan selesai dimuat.</p>
+    </div>
+  </div>
+
+  <div id="global-error" role="alert" class="hidden no-print max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-10">
+    <div class="m-card p-6 border-[#F5C2C0] bg-[var(--crit-bg)] flex items-start gap-3.5">
+      <svg class="w-5 h-5 text-[var(--crit-text)] shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+      </svg>
+      <div class="space-y-2.5">
+        <h2 class="text-sm font-semibold text-[var(--crit-text)]">Gagal Terhubung ke Cloud</h2>
+        <p id="global-error-msg" class="text-xs text-[var(--crit-text)]">Periksa koneksi internet Anda lalu muat ulang halaman.</p>
+        <button type="button" onclick="window.location.reload()" class="btn-pill btn-danger-tint text-xs">
+          Muat Ulang Halaman
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="inline-error-alert" role="alert" class="hidden no-print max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-5">
+    <div class="rounded-2xl bg-[var(--crit-bg)] border border-[#F5C2C0] px-4 py-3 flex items-center justify-between gap-3 text-xs text-[var(--crit-text)]">
+      <div>
+        <span class="font-semibold">Perhatian: </span>
+        <span id="inline-error-text"></span>
+      </div>
+      <button type="button" onclick="hideInlineError()" aria-label="Tutup pesan kesalahan"
+        class="w-9 h-9 rounded-full flex items-center justify-center hover:bg-white/60 text-base leading-none">&times;</button>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main id="app-main" class="hidden no-print flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 space-y-8 min-h-[560px]">
+
+    <!-- Calm Role Context Strip -->
+    <div class="m-card-tint px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div class="flex items-center gap-2.5">
+        <span class="icon-badge-sm bg-white" aria-hidden="true">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
+          </svg>
+        </span>
+        <div>
+          <span id="role-banner-title" class="font-semibold text-[var(--ink)]">Mode Aktif: Bagian Pengadaan.</span>
+          <span id="role-banner-desc" class="text-[var(--ink-secondary)] ml-1">Unggah data penjualan bulanan dan stok, susun permintaan ke gudang, lalu ajukan ke Supervisi.</span>
         </div>
-
+      </div>
+      <span class="inline-flex items-center gap-1.5 text-[var(--info-text)] font-medium">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z" />
+        </svg>
+        Sinkronisasi real-time aktif
+      </span>
     </div>
 
-    <script>
-        // Variabel global untuk menyimpan data agar siap diunduh ke Excel
-        let globalExcelData = [];
+    <!-- =========================================================
+         TAB 1: PUSAT DATA
+         ========================================================= -->
+    <section id="tab-data" class="space-y-8" aria-labelledby="heading-tab-data">
+      <!-- Section Header & Quick Toolbar -->
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div class="flex items-start gap-3.5">
+          <span class="icon-badge mt-0.5" aria-hidden="true">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375" />
+            </svg>
+          </span>
+          <div>
+            <p class="eyebrow">Pusat Data Farmasi</p>
+            <h2 id="heading-tab-data" class="text-2xl font-medium tracking-tight text-[var(--ink)] mt-1">Unggah Data Penjualan dan Stok</h2>
+            <p class="text-sm text-[var(--ink-secondary)] mt-1">Semua file Excel/CSV tersimpan permanen di cloud per dataset dan otomatis digabung berdasarkan Nama Obat.</p>
+          </div>
+        </div>
 
-        document.getElementById('auditForm').addEventListener('submit', async function(e) {
-            e.preventDefault();
-            
-            const btn = document.getElementById('btnSubmit');
-            const statusMsg = document.getElementById('statusMsg');
-            const previewSection = document.getElementById('previewSection');
-            const tableBody = document.getElementById('tableBody');
-            
-            const fileLplpo = document.getElementById('file_lplpo').files[0];
-            const fileSo = document.getElementById('file_so').files[0];
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button type="button" onclick="loadSimulationData()" class="btn-pill btn-tint text-xs">
+            <svg class="w-4 h-4 text-[var(--primary)]" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+            </svg>
+            Muat Data Contoh (Simulasi 3 Bulan)
+          </button>
+          <button type="button" onclick="downloadAllTemplates()" class="btn-pill btn-tint text-xs">
+            <svg class="w-4 h-4 text-[var(--primary)]" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+            </svg>
+            Unduh Template Excel (5 File)
+          </button>
+          <button type="button" onclick="openDeleteModal('all', 'Hapus Seluruh Data Cloud?', 'Semua data penjualan 3 bulan, keluar-masuk, stok depo, stok bulan lalu, stok gudang, dan riwayat permintaan akan dihapus permanen.', this)"
+            class="btn-pill btn-danger-tint text-xs">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+            </svg>
+            Hapus Semua Data
+          </button>
+        </div>
+      </div>
 
-            // Set state tampilan memproses UI
-            btn.disabled = true;
-            btn.innerHTML = `<svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Membaca & Memproses File...`;
-            statusMsg.classList.add('hidden');
-            previewSection.classList.add('hidden');
-            tableBody.innerHTML = '';
-            globalExcelData = [];
+      <!-- SECTION A: PENJUALAN 3 BULAN BERGULIR (ROLLING FIFO) -->
+      <div class="m-card p-6 sm:p-7 space-y-6">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div class="flex items-start gap-3.5">
+            <span class="icon-badge" aria-hidden="true">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+              </svg>
+            </span>
+            <div>
+              <p class="eyebrow">Penjualan 3 Bulan Bergulir (Rolling FIFO)</p>
+              <h3 class="text-lg font-medium text-[var(--ink)] mt-0.5">Arsip Penjualan Bulanan Aktif</h3>
+              <p class="text-xs text-[var(--ink-secondary)] mt-1">Rata-rata pemakaian bulanan otomatis dihitung dari 1, 2, atau 3 bulan yang terisi. Saat penuh, bulan baru akan menggantikan Slot 1 (terlama).</p>
+            </div>
+          </div>
+          <span id="sales-active-pill" class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-[var(--info-bg)] text-[var(--info-text)] tabular-nums">
+            0 dari 3 Bulan Terisi
+          </span>
+        </div>
 
-            try {
-                // Fungsi baca file binary
-                const readFile = (file) => new Promise((resolve, reject) => {
-                    const reader = new FileReader();
-                    reader.onload = (e) => resolve(new Uint8Array(e.target.result));
-                    reader.onerror = (e) => reject(e);
-                    reader.readAsArrayBuffer(file);
-                });
+        <!-- Rolling FIFO Info Notice when 3 slots full -->
+        <div id="fifo-full-banner" class="hidden rounded-2xl bg-[var(--warn-bg)] border border-[#F2D5A5] px-4 py-3 text-xs text-[var(--warn-text)] flex items-start gap-2.5">
+          <svg class="w-4 h-4 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+          </svg>
+          <div id="fifo-full-banner-text"></div>
+        </div>
 
-                const data1 = await readFile(fileLplpo);
-                const data2 = await readFile(fileSo);
-                const wb1 = XLSX.read(data1, {type: 'array'});
-                const wb2 = XLSX.read(data2, {type: 'array'});
+        <!-- Upload New Sales Month Bar -->
+        <div class="m-card-tint p-4 sm:p-5 flex flex-col md:flex-row md:items-end gap-3.5">
+          <div class="flex-1">
+            <label for="sales-month-label" class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">Label Bulan Penjualan Baru</label>
+            <input id="sales-month-label" type="text" placeholder="Contoh: Desember 2026" class="m-input w-full" />
+          </div>
+          <div class="shrink-0">
+            <label for="input-sales-auto" role="button" tabindex="0"
+              onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();document.getElementById('input-sales-auto').click();}"
+              class="btn-pill btn-primary w-full md:w-auto">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+              </svg>
+              Unggah Penjualan Bulan Baru
+              <input id="input-sales-auto" type="file" accept=".xlsx,.xls,.csv" class="sr-only" onchange="handleSalesFileSelect(event, 'auto', this)" />
+            </label>
+          </div>
+        </div>
 
-                // ----------------------------------------------------
-                // 1. Ekstrak File 1 (LPLPO)
-                // ----------------------------------------------------
-                const sheet1 = wb1.Sheets['LPLPO'];
-                if(!sheet1) throw new Error("Sheet bernama 'LPLPO' tidak ditemukan di file pertama.");
-                const rows1 = XLSX.utils.sheet_to_json(sheet1, {header: 1, defval: null});
+        <!-- 3 Side-by-Side Month Cards -->
+        <div id="sales-slots-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4 min-h-[180px]"></div>
+      </div>
 
-                let lplpoMap = {};
-                for(let i = 13; i < rows1.length; i++) {
-                    const row = rows1[i];
-                    if(!row || !row[1]) continue; 
-                    const kode = row[1];
-                    const nama = row[2];
-                    const selisih = parseFloat(row[32]) || 0; // Kolom ke-33
-                    lplpoMap[kode] = { nama, selisih };
-                }
+      <!-- SECTION B: 4 DATA PENDUKUNG -->
+      <div class="space-y-4">
+        <div class="flex items-center gap-3">
+          <span class="icon-badge-sm" aria-hidden="true">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6.429 9.75L2.25 12l4.179 2.25m0-4.5l5.571 3 5.571-3m-11.142 0L2.25 7.5 12 2.25l9.75 5.25-4.179 2.25m0 0L21.75 12l-4.179 2.25m0 0l4.179 2.25L12 21.75 2.25 16.5l4.179-2.25m11.142 0l-5.571 3-5.571-3" />
+            </svg>
+          </span>
+          <div>
+            <p class="eyebrow">Data Pendukung</p>
+            <h3 class="text-lg font-medium text-[var(--ink)]">Stok Depo, Bulan Kemarin, Keluar-Masuk, dan Gudang</h3>
+          </div>
+        </div>
+        <div id="other-slots-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 min-h-[210px]"></div>
+      </div>
+    </section>
 
-                // ----------------------------------------------------
-                // 2. Ekstrak File 2 (LPLPO RI)
-                // ----------------------------------------------------
-                const sheet2Name = wb2.SheetNames.find(s => s.toLowerCase() === 'lplpo ri');
-                if(!sheet2Name) throw new Error("Sheet bernama 'LPLPO RI' tidak ditemukan di file Stok Opname.");
-                const sheet2 = wb2.Sheets[sheet2Name];
-                const rows2 = XLSX.utils.sheet_to_json(sheet2, {header: 1, defval: null});
+    <!-- =========================================================
+         TAB 2: PERENCANAAN & PANTAUAN STOK
+         ========================================================= -->
+    <section id="tab-plan" class="hidden space-y-6" aria-labelledby="heading-tab-plan">
+      <!-- Parameter Bar -->
+      <div class="m-card p-6 space-y-5">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div class="flex items-start gap-3.5">
+            <span class="icon-badge" aria-hidden="true">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75" />
+              </svg>
+            </span>
+            <div>
+              <p class="eyebrow">Parameter Metode Konsumsi</p>
+              <h2 id="heading-tab-plan" class="text-lg font-medium text-[var(--ink)] mt-0.5">Pengaturan Perhitungan Kebutuhan Obat</h2>
+              <p class="text-xs text-[var(--ink-secondary)] mt-1">Rumus: <span class="font-medium text-[var(--ink)]">A = max(0, ceil((B + C + D) - E))</span>. B = Rata-rata Harian x Periode, C = Buffer% x B, D = Lead Time x Rata-rata Harian, E = Stok Depo.</p>
+            </div>
+          </div>
+          <button type="button" onclick="saveSettingsToCloud()" class="btn-pill btn-primary text-xs">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+            </svg>
+            Simpan Pengaturan
+          </button>
+        </div>
 
-                let headerRowIdx = -1;
-                let colKode = -1, colFisik = -1, colLplpo = -1;
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+          <div>
+            <label for="param-periode" class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">Periode Perencanaan (Hari)</label>
+            <input id="param-periode" type="number" min="1" value="30" class="m-input w-full tabular-nums" />
+          </div>
+          <div>
+            <label for="param-buffer" class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">Buffer Stock (%)</label>
+            <input id="param-buffer" type="number" min="0" max="200" value="25" class="m-input w-full tabular-nums" />
+          </div>
+          <div>
+            <label for="param-leadtime" class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">Lead Time (Hari)</label>
+            <input id="param-leadtime" type="number" min="0" value="1" class="m-input w-full tabular-nums" />
+          </div>
+          <div class="flex items-center gap-3 min-h-[44px] px-3.5 rounded-xl bg-[var(--surface-tint)] border border-[var(--hairline)]">
+            <input id="param-mutasi" type="checkbox" onchange="saveSettingsToCloud()" class="w-4 h-4 rounded accent-[var(--primary-action)]" />
+            <label for="param-mutasi" class="text-xs font-medium text-[var(--ink)] leading-snug cursor-pointer">
+              Sertakan Mutasi Depo Lain dalam Kebutuhan
+            </label>
+          </div>
+        </div>
+      </div>
 
-                // Mendeteksi indeks kolom secara dinamis (Fisik, LPLPO, Kode)
-                for(let i = 0; i < 15; i++) {
-                    if(rows2[i]) {
-                        for(let j = 0; j < rows2[i].length; j++) {
-                            let val = (rows2[i][j] || '').toString().toLowerCase().trim();
-                            if(val === 'kode' || val === 'kode barang') colKode = j;
-                            if(val === 'fisik' || val === 'stok so' || val === 'stok fisik') colFisik = j;
-                            if(val === 'lplpo') colLplpo = j;
-                        }
-                        if(colKode !== -1 && colLplpo !== -1) {
-                            headerRowIdx = i;
-                            break;
-                        }
-                    }
-                }
+      <!-- 4 Calm KPI Summary Cards -->
+      <div id="plan-kpi-strip" class="grid grid-cols-2 lg:grid-cols-4 gap-4 min-h-[96px]"></div>
 
-                if(headerRowIdx === -1) throw new Error("Gagal mendeteksi header pada sheet LPLPO RI. Pastikan terdapat kolom 'Kode' dan 'LPLPO'.");
-                if(colFisik === -1) throw new Error("Kolom 'Fisik' atau 'Stok SO' tidak ditemukan pada sheet LPLPO RI file kedua. Pastikan Anda telah menamai kolom tersebut dengan 'Fisik'.");
+      <!-- Filter & Search Toolbar -->
+      <div class="m-card p-5 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+          <div class="lg:col-span-2">
+            <label for="plan-search" class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">Cari Nama atau Kode Obat</label>
+            <input id="plan-search" type="text" oninput="renderPlanTable()" placeholder="Ketik nama obat..." class="m-input w-full" />
+          </div>
+          <div>
+            <label for="plan-filter-stok" class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">Status Stok Depo</label>
+            <select id="plan-filter-stok" onchange="renderPlanTable()" class="m-input w-full text-xs">
+              <option value="all">Semua Status</option>
+              <option value="Kosong">Kosong</option>
+              <option value="Kritis">Kritis</option>
+              <option value="Menipis">Menipis</option>
+              <option value="Aman">Aman</option>
+            </select>
+          </div>
+          <div>
+            <label for="plan-filter-gudang" class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">Ketersediaan Gudang</label>
+            <select id="plan-filter-gudang" onchange="renderPlanTable()" class="m-input w-full text-xs">
+              <option value="all">Semua Kondisi</option>
+              <option value="ready">Tersedia di Gudang</option>
+              <option value="limited">Gudang Terbatas</option>
+              <option value="empty">Kosong di Gudang</option>
+            </select>
+          </div>
+          <div>
+            <label for="plan-filter-abcven" class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">Kelas ABC / VEN</label>
+            <select id="plan-filter-abcven" onchange="renderPlanTable()" class="m-input w-full text-xs">
+              <option value="all">Semua ABC-VEN</option>
+              <option value="ABC:A">ABC: Kelas A</option>
+              <option value="ABC:B">ABC: Kelas B</option>
+              <option value="ABC:C">ABC: Kelas C</option>
+              <option value="VEN:V">VEN: Vital (V)</option>
+              <option value="VEN:E">VEN: Esensial (E)</option>
+              <option value="VEN:N">VEN: Non-Esensial (N)</option>
+            </select>
+          </div>
+        </div>
 
-                let totalSama = 0;
-                let totalBeda = 0;
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[var(--hairline)]">
+          <p id="plan-result-count" class="text-xs text-[var(--ink-secondary)] tabular-nums">Menampilkan 0 item</p>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button type="button" onclick="exportPlanningExcel()" class="btn-pill btn-tint text-xs">
+              <svg class="w-4 h-4 text-[var(--primary)]" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+              </svg>
+              Ekspor Excel Perencanaan
+            </button>
+            <button type="button" onclick="selectAllNeedOrder()" class="btn-pill btn-primary text-xs">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+              </svg>
+              Masukkan Semua Saran ke Permintaan
+            </button>
+          </div>
+        </div>
+      </div>
 
-                // ----------------------------------------------------
-                // 3. Gabungkan dan Render Data
-                // ----------------------------------------------------
-                for(let i = headerRowIdx + 1; i < rows2.length; i++) {
-                    const row = rows2[i];
-                    if(!row || !row[colKode]) continue; 
-                    const kode = row[colKode];
-                    
-                    if(lplpoMap[kode]) {
-                        const fisik = parseFloat(row[colFisik]) || 0;
-                        const lplpo_so = parseFloat(row[colLplpo]) || 0;
-                        const hitung = fisik - lplpo_so; // Rumus Fisik - LPLPO
-                        
-                        const status = (lplpoMap[kode].selisih === hitung) ? 'SAMA' : 'BEDA';
-                        
-                        if(status === 'SAMA') totalSama++; else totalBeda++;
+      <!-- Planning Table -->
+      <div id="plan-table-wrapper" class="m-card overflow-hidden min-h-[260px]"></div>
+    </section>
 
-                        globalExcelData.push({
-                            'Kode Obat': kode,
-                            'Nama Obat': lplpoMap[kode].nama,
-                            'Selisih (LPLPO File 1)': lplpoMap[kode].selisih,
-                            'Fisik (LPLPO RI File 2)': fisik,
-                            'LPLPO (LPLPO RI File 2)': lplpo_so,
-                            'Hasil Hitung (Fisik - LPLPO)': hitung,
-                            'Status Perbandingan': status
-                        });
+    <!-- =========================================================
+         TAB 3: PERMINTAAN KE GUDANG & SUPERVISI
+         ========================================================= -->
+    <section id="tab-req" class="hidden space-y-6" aria-labelledby="heading-tab-req">
+      <!-- Header & Export/Print Actions -->
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div class="flex items-start gap-3.5">
+          <span class="icon-badge mt-0.5" aria-hidden="true">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11.35 3.836c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m8.9-4.414c.376.023.75.05 1.124.08 1.131.094 1.976 1.057 1.976 2.192V16.5A2.25 2.25 0 0118 18.75h-2.25m-7.5-10.5H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V18.75m-7.5-10.5h6.375c.621 0 1.125.504 1.125 1.125v9.375m-8.25-3l1.5 1.5 3-3.75" />
+            </svg>
+          </span>
+          <div>
+            <p class="eyebrow">Permintaan ke Gudang dan Supervisi</p>
+            <h2 id="heading-tab-req" class="text-2xl font-medium tracking-tight text-[var(--ink)] mt-1">Keranjang Permintaan Obat</h2>
+            <p class="text-sm text-[var(--ink-secondary)] mt-1">Sesuaikan jumlah diminta, ajukan ke Supervisi, ekspor ke Excel, atau cetak lembar resmi bertanda tangan.</p>
+          </div>
+        </div>
 
-                        const tr = document.createElement('tr');
-                        // Logika CSS Sorot Merah Jika Baris Beda
-                        if(status === 'BEDA') {
-                            tr.className = 'bg-red-50 hover:bg-red-100 transition-colors duration-150';
-                        } else {
-                            tr.className = 'hover:bg-gray-50 transition-colors duration-150';
-                        }
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button type="button" onclick="createNewRequestDraft()" class="btn-pill btn-tint text-xs">
+            Buat Draf Baru
+          </button>
+          <button type="button" onclick="exportRequestExcel()" class="btn-pill btn-tint text-xs">
+            <svg class="w-4 h-4 text-[var(--primary)]" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+            </svg>
+            Ekspor Excel Permintaan
+          </button>
+          <button type="button" onclick="printRequestSheet()" class="btn-pill btn-tint text-xs">
+            <svg class="w-4 h-4 text-[var(--primary)]" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659" />
+            </svg>
+            Cetak Lembar Permintaan
+          </button>
+        </div>
+      </div>
 
-                        tr.innerHTML = `
-                            <td class="px-4 py-2 font-medium text-gray-900 border-r border-gray-100">${kode}</td>
-                            <td class="px-4 py-2 text-gray-700 max-w-xs truncate" title="${lplpoMap[kode].nama}">${lplpoMap[kode].nama}</td>
-                            <td class="px-4 py-2 text-center font-bold bg-indigo-50/50">${lplpoMap[kode].selisih}</td>
-                            <td class="px-4 py-2 text-center text-gray-700 bg-purple-50/20">${fisik}</td>
-                            <td class="px-4 py-2 text-center text-gray-700 bg-purple-50/20">${lplpo_so}</td>
-                            <td class="px-4 py-2 text-center font-bold ${status==='BEDA' ? 'text-red-700' : 'text-purple-700'} bg-purple-50/50">${hitung}</td>
-                            <td class="px-4 py-2 text-center">
-                                <span class="px-2.5 py-1 rounded-md text-[11px] font-black tracking-wide ${status === 'SAMA' ? 'bg-green-100 text-green-700 border border-green-200' : 'bg-red-100 text-red-700 border border-red-200'}">
-                                    ${status}
-                                </span>
-                            </td>
-                        `;
-                        tableBody.appendChild(tr);
-                    }
-                }
+      <!-- Metadata Form Card -->
+      <div class="m-card p-6 space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+          <div>
+            <label for="req-doc-number" class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">Nomor / Judul Permintaan</label>
+            <input id="req-doc-number" type="text" onchange="saveReqMeta()" placeholder="PGD/2026/12/001" class="m-input w-full" />
+          </div>
+          <div>
+            <label for="req-doc-date" class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">Tanggal Permintaan</label>
+            <input id="req-doc-date" type="date" onchange="saveReqMeta()" class="m-input w-full tabular-nums" />
+          </div>
+          <div>
+            <label for="req-petugas" class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">Nama Petugas Pengadaan</label>
+            <input id="req-petugas" type="text" onchange="saveReqMeta()" placeholder="Nama petugas depo..." class="m-input w-full" />
+          </div>
+          <div>
+            <span class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">Status Dokumen</span>
+            <div id="req-overall-status" class="min-h-[44px] flex items-center justify-between gap-2"></div>
+          </div>
+        </div>
 
-                if(globalExcelData.length === 0) throw new Error("Tidak ada kode obat yang cocok antara file master dan file Stok Opname.");
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label for="req-note-pengadaan" class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">Catatan Pengadaan</label>
+            <input id="req-note-pengadaan" type="text" onchange="saveReqMeta()" placeholder="Tambahkan keterangan umum untuk gudang atau supervisi..." class="m-input w-full" />
+          </div>
+          <div>
+            <label for="req-note-supervisi" class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">Catatan Supervisi</label>
+            <input id="req-note-supervisi" type="text" onchange="saveReqMeta()" placeholder="Diisi oleh Supervisi saat meninjau pengajuan..." class="m-input w-full" />
+          </div>
+        </div>
+      </div>
 
-                // ----------------------------------------------------
-                // 4. Selesaikan Proses & Update Info Bar
-                // ----------------------------------------------------
-                document.getElementById('summaryText').innerHTML = `Total Diperiksa: <b>${globalExcelData.length}</b> Obat | Cocok: <b class="text-green-600">${totalSama}</b> | Selisih/Beda: <b class="text-red-600">${totalBeda}</b>`;
-                previewSection.classList.remove('hidden');
+      <!-- Summary Cards -->
+      <div id="req-summary-strip" class="grid grid-cols-1 sm:grid-cols-3 gap-4 min-h-[92px]"></div>
 
-            } catch (error) {
-                statusMsg.textContent = "⚠ " + error.message;
-                statusMsg.className = "mt-4 p-3 text-sm font-semibold text-center text-red-700 bg-red-50 border border-red-200 rounded-lg block w-full md:w-2/3";
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg> Proses Ulang Data`;
+      <!-- Role Workflow Action Bar -->
+      <div class="m-card-tint px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div id="req-workflow-hint" class="text-xs text-[var(--ink)]"></div>
+        <div id="req-workflow-buttons" class="flex flex-wrap items-center gap-2.5"></div>
+      </div>
+
+      <!-- Requisition Cart Table -->
+      <div id="req-table-wrapper" class="m-card overflow-hidden min-h-[220px]"></div>
+
+      <!-- Saved Request History -->
+      <div class="m-card p-6 space-y-4">
+        <div class="flex items-center gap-3">
+          <span class="icon-badge-sm" aria-hidden="true">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </span>
+          <div>
+            <p class="eyebrow">Riwayat Permintaan Tersimpan</p>
+            <h3 class="text-base font-medium text-[var(--ink)]">Daftar Pengajuan ke Gudang</h3>
+          </div>
+        </div>
+        <div id="req-history-list" class="space-y-2.5"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="no-print border-t border-[var(--hairline)] bg-white mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--ink-secondary)]">
+      <span>FarmaPlan: Perencanaan Bulanan dan Permintaan ke Gudang Farmasi</span>
+      <span>Tersinkronisasi otomatis untuk Bagian Pengadaan dan Supervisi.</span>
+    </div>
+  </footer>
+
+  <!-- ==================== PRINT AREA ==================== -->
+  <div id="print-area" class="print-only p-6"></div>
+
+  <!-- ==================== MODAL: COLUMN MAPPING & ROLLING FIFO PREVIEW ==================== -->
+  <div id="modal-mapping" role="dialog" aria-modal="true" aria-labelledby="mapping-title"
+    class="hidden no-print fixed inset-0 z-50 bg-[#122634]/45 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-[var(--hairline)] max-w-lg w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto" style="box-shadow: var(--shadow-modal);">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <p class="eyebrow">Pratinjau Unggahan</p>
+          <h3 id="mapping-title" class="text-base font-semibold text-[var(--ink)] mt-0.5">Pemetaan Kolom Excel</h3>
+          <p id="mapping-subtitle" class="text-xs text-[var(--ink-secondary)] mt-0.5">Periksa kecocokan kolom sebelum menyimpan ke cloud.</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-mapping')" aria-label="Tutup jendela pemetaan kolom"
+          class="w-10 h-10 rounded-full text-[var(--ink-secondary)] hover:bg-[var(--surface-tint)] flex items-center justify-center text-xl leading-none">&times;</button>
+      </div>
+
+      <!-- Rolling FIFO Preview Box -->
+      <div id="mapping-fifo-note" class="hidden rounded-2xl bg-[var(--warn-bg)] border border-[#F2D5A5] p-4 text-xs text-[var(--warn-text)] space-y-1.5"></div>
+
+      <!-- Column Mapping Fields -->
+      <div id="mapping-fields" class="space-y-3"></div>
+
+      <!-- Row 1 Sample Preview -->
+      <div id="mapping-preview" class="rounded-xl bg-[var(--surface-tint)] border border-[var(--hairline)] p-3 text-xs text-[var(--ink-secondary)] break-words"></div>
+
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button type="button" onclick="closeModal('modal-mapping')" class="btn-pill btn-tint text-xs">Batal</button>
+        <button type="button" onclick="confirmMappingAndSave()" class="btn-pill btn-primary text-xs">Simpan Data ke Cloud</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: 2-STEP DELETE CONFIRMATION ==================== -->
+  <div id="modal-delete" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title"
+    class="hidden no-print fixed inset-0 z-50 bg-[#122634]/45 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-[#F5C2C0] max-w-md w-full p-6 space-y-4" style="box-shadow: var(--shadow-modal);">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <p class="eyebrow text-[var(--crit-text)]">Konfirmasi Hapus</p>
+          <h3 id="delete-modal-title" class="text-base font-semibold text-[var(--ink)] mt-0.5">Hapus Data?</h3>
+          <p id="delete-modal-desc" class="text-xs text-[var(--ink-secondary)] mt-1"></p>
+        </div>
+        <button type="button" onclick="closeModal('modal-delete')" aria-label="Tutup jendela konfirmasi hapus"
+          class="w-10 h-10 rounded-full text-[var(--ink-secondary)] hover:bg-[var(--surface-tint)] flex items-center justify-center text-xl leading-none shrink-0">&times;</button>
+      </div>
+      <div>
+        <label for="delete-confirm-input" class="block text-xs font-medium text-[var(--ink)] mb-1.5">
+          Ketik <strong class="text-[var(--crit-text)]">HAPUS</strong> untuk melanjutkan:
+        </label>
+        <input id="delete-confirm-input" type="text" oninput="checkDeleteConfirmInput()" placeholder="HAPUS" class="m-input w-full" />
+      </div>
+      <div class="flex justify-end gap-2.5">
+        <button type="button" onclick="closeModal('modal-delete')" class="btn-pill btn-tint text-xs">Batal</button>
+        <button id="btn-confirm-delete" type="button" disabled onclick="executeDeleteTarget()" class="btn-pill bg-[var(--crit-text)] hover:bg-[#911B12] text-white text-xs">
+          Hapus Permanen
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST CONTAINER ==================== -->
+  <div id="toast-container" aria-live="polite" class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- ==================== FIREBASE & APPLICATION SCRIPT ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ---------- 1. FIREBASE SETUP ----------
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'farmaplan-mercury-ocean';
+    let firebaseConfig = null;
+    try {
+      firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+    } catch (e) {
+      console.error('Parse firebaseConfig error:', e);
+    }
+
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let lastModalTrigger = null;
+    let pendingDeleteTarget = null;
+
+    // RULE 1: Strict Firestore Path
+    const getColRef = () => collection(db, 'artifacts', appId, 'public', 'data', 'farmaplan_workspace');
+    const getDocRef = (docId) => doc(db, 'artifacts', appId, 'public', 'data', 'farmaplan_workspace', docId);
+
+    // ---------- 2. APPLICATION STATE ----------
+    const defaultReq = () => ({
+      id: 'req_' + Date.now(),
+      docNumber: `PGD/${new Date().getFullYear()}/${String(new Date().getMonth() + 1).padStart(2, '0')}/001`,
+      docDate: new Date().toISOString().slice(0, 10),
+      petugas: '',
+      catatanPengadaan: '',
+      catatanSupervisi: '',
+      overallStatus: 'Draft',
+      updatedAt: '',
+      items: {}
+    });
+
+    const state = {
+      activeTab: 'data',
+      role: 'pengadaan',
+      isSimulation: false,
+      salesMonths: [],
+      mutasi: null,
+      stok_depo: null,
+      stok_lalu: null,
+      stok_gudang: null,
+      settings: {
+        periodeHari: 30,
+        bufferPct: 25,
+        leadTime: 1,
+        includeMutasi: false,
+        isSimulation: false
+      },
+      venMap: {},
+      activeRequest: defaultReq(),
+      requestHistory: [],
+      pendingUpload: null
+    };
+
+    const OTHER_SLOTS = [
+      {
+        key: 'mutasi',
+        title: 'Data Keluar-Masuk',
+        desc: 'Pantau barang datang dari gudang (Baru Datang) dan mutasi ke depo lain (Mutasi Depo).',
+        fields: [
+          { id: 'name', label: 'Nama Obat / Item *', required: true, hints: ['nama obat', 'nama barang', 'nama item', 'item', 'obat', 'nama'] },
+          { id: 'barangMasuk', label: 'Kolom Barang Masuk', required: false, hints: ['barang masuk', 'masuk', 'terima', 'penerimaan', 'in'] },
+          { id: 'keluarDepo', label: 'Kolom Mutasi Depo Lain', required: false, hints: ['mutasi', 'keluar depo', 'depo lain', 'transfer', 'keluar', 'out'] }
+        ]
+      },
+      {
+        key: 'stok_depo',
+        title: 'Stok Depo Saat Ini',
+        desc: 'Sisa Stok Akhir (E) untuk perhitungan konsumsi dan status ketersediaan depo.',
+        fields: [
+          { id: 'name', label: 'Nama Obat / Item *', required: true, hints: ['nama obat', 'nama barang', 'nama item', 'item', 'obat', 'nama'] },
+          { id: 'satuan', label: 'Satuan (Opsional)', required: false, hints: ['satuan', 'unit', 'kemasan'] },
+          { id: 'qty', label: 'Jumlah Stok Depo *', required: true, hints: ['stok depo', 'stok', 'sisa', 'jumlah', 'qty', 'saldo'] }
+        ]
+      },
+      {
+        key: 'stok_lalu',
+        title: 'Stok Bulan Kemarin',
+        desc: 'Pembanding stok bulan lalu terhadap stok saat ini untuk melihat selisih stok.',
+        fields: [
+          { id: 'name', label: 'Nama Obat / Item *', required: true, hints: ['nama obat', 'nama barang', 'nama item', 'item', 'obat', 'nama'] },
+          { id: 'qty', label: 'Stok Bulan Kemarin *', required: true, hints: ['stok lalu', 'bulan lalu', 'so lalu', 'stok', 'sisa', 'jumlah', 'qty'] }
+        ]
+      },
+      {
+        key: 'stok_gudang',
+        title: 'Stok Gudang Farmasi',
+        desc: 'Filter realitas permintaan: menandai Gudang Kosong atau Gudang Terbatas.',
+        fields: [
+          { id: 'name', label: 'Nama Obat / Item *', required: true, hints: ['nama obat', 'nama barang', 'nama item', 'item', 'obat', 'nama'] },
+          { id: 'qty', label: 'Stok Tersedia di Gudang *', required: true, hints: ['stok gudang', 'gudang', 'tersedia', 'stok', 'sisa', 'jumlah', 'qty'] }
+        ]
+      }
+    ];
+
+    const SALES_FIELDS = [
+      { id: 'name', label: 'Nama Obat / Item *', required: true, hints: ['nama obat', 'nama barang', 'nama item', 'item', 'obat', 'nama'] },
+      { id: 'satuan', label: 'Satuan (Opsional)', required: false, hints: ['satuan', 'unit', 'kemasan'] },
+      { id: 'qty', label: 'Jumlah Terjual / Pemakaian *', required: true, hints: ['jumlah', 'qty', 'terjual', 'penjualan', 'pemakaian', 'keluar', 'total'] },
+      { id: 'harga', label: 'Harga Satuan (Opsional u/ ABC)', required: false, hints: ['harga', 'hna', 'price', 'tarif', 'biaya'] }
+    ];
+
+    // ---------- 3. UTILITIES ----------
+    function normalizeKey(name) {
+      return String(name || '')
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, ' ')
+        .replace(/[^a-z0-9 ]/g, '')
+        .replace(/\s+/g, '_')
+        .slice(0, 120) || 'item_' + Math.random().toString(36).slice(2, 8);
+    }
+
+    function parseNum(val) {
+      if (typeof val === 'number') return isNaN(val) ? 0 : val;
+      if (!val) return 0;
+      const cleaned = String(val).replace(/[^0-9.,-]/g, '').replace(/,/g, '.');
+      const n = parseFloat(cleaned);
+      return isNaN(n) ? 0 : n;
+    }
+
+    function fmtNum(n) {
+      return new Intl.NumberFormat('id-ID').format(Math.round(n || 0));
+    }
+
+    function fmtRp(n) {
+      if (!n || n <= 0) return '-';
+      return 'Rp ' + new Intl.NumberFormat('id-ID').format(Math.round(n));
+    }
+
+    function esc(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getDefaultMonthLabel() {
+      return new Date().toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+    }
+
+    function showInlineError(msg) {
+      document.getElementById('inline-error-text').textContent = msg;
+      document.getElementById('inline-error-alert').classList.remove('hidden');
+    }
+
+    window.hideInlineError = function () {
+      document.getElementById('inline-error-alert').classList.add('hidden');
+    };
+
+    function setSyncStatus(status, customText) {
+      const dot = document.getElementById('sync-dot');
+      const text = document.getElementById('sync-text');
+      const box = document.getElementById('sync-indicator');
+      if (!dot || !text) return;
+
+      dot.className = 'w-2 h-2 rounded-full';
+      box.className = 'inline-flex items-center gap-2 px-3.5 min-h-[44px] rounded-full text-xs font-medium border';
+
+      if (status === 'saved') {
+        dot.classList.add('bg-[var(--safe-text)]');
+        box.classList.add('bg-[var(--surface-tint)]', 'text-[var(--info-text)]', 'border-[var(--hairline)]');
+        text.textContent = customText || 'Tersimpan di Cloud';
+      } else if (status === 'saving') {
+        dot.classList.add('bg-[var(--warn-text)]', 'animate-pulse');
+        box.classList.add('bg-[var(--warn-bg)]', 'text-[var(--warn-text)]', 'border-[#F2D5A5]');
+        text.textContent = customText || 'Menyimpan...';
+      } else if (status === 'error') {
+        dot.classList.add('bg-[var(--crit-text)]');
+        box.classList.add('bg-[var(--crit-bg)]', 'text-[var(--crit-text)]', 'border-[#F5C2C0]');
+        text.textContent = customText || 'Gagal Sinkronisasi';
+      } else {
+        dot.classList.add('bg-[var(--primary)]', 'animate-pulse');
+        box.classList.add('bg-[var(--surface-tint)]', 'text-[var(--info-text)]', 'border-[var(--hairline)]');
+        text.textContent = customText || 'Menghubungkan Cloud...';
+      }
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const styles = {
+        success: 'bg-[var(--safe-text)] text-white',
+        error: 'bg-[var(--crit-text)] text-white',
+        info: 'bg-[var(--ink)] text-white'
+      };
+      el.className = `px-4 py-3 rounded-2xl text-xs font-medium shadow-lg ${styles[type] || styles.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 3400);
+    }
+
+    // ---------- 4. KEYBOARD ESCAPE FOR MODALS ----------
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (!document.getElementById('modal-mapping').classList.contains('hidden')) closeModal('modal-mapping');
+        if (!document.getElementById('modal-delete').classList.contains('hidden')) closeModal('modal-delete');
+      }
+    });
+
+    // ---------- 5. INIT AUTH & FIRESTORE LISTENER (RULE 3) ----------
+    async function initApp() {
+      document.getElementById('sales-month-label').value = getDefaultMonthLabel();
+
+      if (!firebaseConfig) {
+        document.getElementById('global-loading').classList.add('hidden');
+        document.getElementById('global-error').classList.remove('hidden');
+        document.getElementById('global-error-msg').textContent = 'Konfigurasi Firebase tidak tersedia pada lingkungan ini.';
+        setSyncStatus('error', 'Konfigurasi Tidak Ada');
+        return;
+      }
+
+      try {
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        currentUser = auth.currentUser;
+        if (!currentUser) throw new Error('Autentikasi cloud gagal.');
+
+        // RULE 2: Simple collection query, sort/filter in memory
+        onSnapshot(getColRef(), (snapshot) => {
+          const docs = {};
+          snapshot.forEach((d) => { docs[d.id] = d.data(); });
+
+          const months = [];
+          for (let i = 0; i < 3; i++) {
+            if (docs[`sales_m${i}`] && docs[`sales_m${i}`].label) {
+              months.push(docs[`sales_m${i}`]);
             }
-        });
+          }
+          state.salesMonths = months;
+          state.mutasi = docs.mutasi || null;
+          state.stok_depo = docs.stok_depo || null;
+          state.stok_lalu = docs.stok_lalu || null;
+          state.stok_gudang = docs.stok_gudang || null;
 
-        // Event eksekusi Unduh ke File Excel
-        document.getElementById('btnDownload').addEventListener('click', function() {
-            if(globalExcelData.length === 0) return;
-            const ws = XLSX.utils.json_to_sheet(globalExcelData);
-            const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, "Audit Fisik");
-            XLSX.writeFile(wb, "Hasil_Audit_DESK_STOK_OPNAME.xlsx");
+          state.settings = {
+            periodeHari: docs.settings?.periodeHari ?? 30,
+            bufferPct: docs.settings?.bufferPct ?? 25,
+            leadTime: docs.settings?.leadTime ?? 1,
+            includeMutasi: !!docs.settings?.includeMutasi,
+            isSimulation: !!docs.settings?.isSimulation
+          };
+          state.isSimulation = !!state.settings.isSimulation;
+          state.venMap = docs.ven_map?.map || {};
+
+          if (docs.requests) {
+            state.activeRequest = docs.requests.active ? { ...defaultReq(), ...docs.requests.active } : defaultReq();
+            state.requestHistory = Array.isArray(docs.requests.history) ? docs.requests.history : [];
+          } else {
+            state.activeRequest = defaultReq();
+            state.requestHistory = [];
+          }
+
+          document.getElementById('global-loading').classList.add('hidden');
+          document.getElementById('app-main').classList.remove('hidden');
+          document.getElementById('simulation-banner').classList.toggle('hidden', !state.isSimulation);
+          setSyncStatus('saved');
+
+          syncParameterInputs();
+          renderAll();
+        }, (err) => {
+          console.error('Firestore listener error:', err);
+          document.getElementById('global-loading').classList.add('hidden');
+          document.getElementById('global-error').classList.remove('hidden');
+          document.getElementById('global-error-msg').textContent = 'Gagal membaca data cloud: ' + err.message;
+          setSyncStatus('error');
         });
-    </script>
+      } catch (err) {
+        console.error('Init error:', err);
+        document.getElementById('global-loading').classList.add('hidden');
+        document.getElementById('global-error').classList.remove('hidden');
+        document.getElementById('global-error-msg').textContent = err.message;
+        setSyncStatus('error');
+      }
+    }
+
+    // ---------- 6. COMPUTATION ENGINE ----------
+    function getComputedItems() {
+      const merged = {};
+      const activeMonthCount = Math.max(1, state.salesMonths.length);
+
+      const ensure = (key, name, satuan) => {
+        if (!merged[key]) {
+          merged[key] = {
+            key,
+            name: name || key,
+            satuan: satuan || 'Unit',
+            salesByMonth: [0, 0, 0],
+            harga: 0,
+            barangMasuk: 0,
+            keluarDepo: 0,
+            stokDepo: 0,
+            stokBulanLalu: 0,
+            stokGudang: 0
+          };
+        } else if (satuan && merged[key].satuan === 'Unit') {
+          merged[key].satuan = satuan;
+        }
+        return merged[key];
+      };
+
+      state.salesMonths.forEach((m, idx) => {
+        Object.entries(m.items || {}).forEach(([key, val]) => {
+          const it = ensure(key, val.name, val.satuan);
+          it.salesByMonth[idx] = Number(val.qty) || 0;
+          if (Number(val.harga) > 0) it.harga = Number(val.harga);
+        });
+      });
+
+      Object.entries(state.mutasi?.items || {}).forEach(([key, val]) => {
+        const it = ensure(key, val.name, val.satuan);
+        it.barangMasuk = Number(val.barangMasuk) || 0;
+        it.keluarDepo = Number(val.keluarDepo) || 0;
+      });
+
+      Object.entries(state.stok_depo?.items || {}).forEach(([key, val]) => {
+        const it = ensure(key, val.name, val.satuan);
+        it.stokDepo = Number(val.qty) || 0;
+      });
+
+      Object.entries(state.stok_lalu?.items || {}).forEach(([key, val]) => {
+        const it = ensure(key, val.name, val.satuan);
+        it.stokBulanLalu = Number(val.qty) || 0;
+      });
+
+      Object.entries(state.stok_gudang?.items || {}).forEach(([key, val]) => {
+        const it = ensure(key, val.name, val.satuan);
+        it.stokGudang = Number(val.qty) || 0;
+      });
+
+      const { periodeHari, bufferPct, leadTime, includeMutasi } = state.settings;
+      const safePeriode = Math.max(1, Number(periodeHari) || 30);
+      const safeBuffer = Math.max(0, Number(bufferPct) || 0);
+      const safeLead = Math.max(0, Number(leadTime) || 0);
+
+      const list = Object.values(merged).map((it) => {
+        const totalSalesActive = state.salesMonths.length > 0
+          ? it.salesByMonth.slice(0, state.salesMonths.length).reduce((a, b) => a + b, 0)
+          : 0;
+        const avgBulanan = state.salesMonths.length > 0 ? totalSalesActive / activeMonthCount : 0;
+        const pemakaianEfektifBulanan = avgBulanan + (includeMutasi ? it.keluarDepo : 0);
+        const avgHarian = pemakaianEfektifBulanan / 30;
+
+        const B = avgHarian * safePeriode;
+        const C = B * (safeBuffer / 100);
+        const D = avgHarian * safeLead;
+        const A = Math.max(0, Math.ceil((B + C + D) - it.stokDepo));
+        const saranRealistis = Math.min(A, it.stokGudang);
+        const selisihBulanLalu = it.stokDepo - it.stokBulanLalu;
+        const nilaiPakai = avgBulanan * it.harga;
+
+        let statusStok = 'Aman';
+        if (it.stokDepo <= 0) statusStok = 'Kosong';
+        else if (avgHarian > 0 && it.stokDepo <= avgHarian * 3) statusStok = 'Kritis';
+        else if (avgHarian > 0 && it.stokDepo <= avgHarian * 7) statusStok = 'Menipis';
+
+        let gudangStatus = 'ready';
+        if (it.stokGudang <= 0) gudangStatus = 'empty';
+        else if (A > 0 && it.stokGudang < A) gudangStatus = 'limited';
+
+        const flags = [];
+        if (A > 0 && it.stokGudang <= 0) flags.push({ label: 'Gudang Kosong', bg: 'var(--crit-bg)', text: 'var(--crit-text)' });
+        else if (A > 0 && it.stokGudang < A) flags.push({ label: 'Gudang Terbatas', bg: 'var(--warn-bg)', text: 'var(--warn-text)' });
+        if (it.barangMasuk > 0) flags.push({ label: 'Baru Datang', bg: 'var(--info-bg)', text: 'var(--info-text)' });
+        if (it.keluarDepo > 0) flags.push({ label: 'Mutasi Depo', bg: 'var(--surface-tint)', text: 'var(--ink-secondary)' });
+
+        return {
+          ...it,
+          avgBulanan,
+          avgHarian,
+          B, C, D, A,
+          saranRealistis,
+          selisihBulanLalu,
+          nilaiPakai,
+          statusStok,
+          gudangStatus,
+          flags,
+          abc: '-',
+          ven: state.venMap[it.key] || ''
+        };
+      });
+
+      const totalNilai = list.reduce((acc, x) => acc + x.nilaiPakai, 0);
+      if (totalNilai > 0) {
+        const sorted = [...list].sort((a, b) => b.nilaiPakai - a.nilaiPakai);
+        let cum = 0;
+        sorted.forEach((it) => {
+          if (it.nilaiPakai <= 0) { it.abc = '-'; return; }
+          const prevPct = (cum / totalNilai) * 100;
+          cum += it.nilaiPakai;
+          if (prevPct <= 80) it.abc = 'A';
+          else if (prevPct <= 95) it.abc = 'B';
+          else it.abc = 'C';
+        });
+      }
+
+      list.sort((a, b) => a.name.localeCompare(b.name, 'id'));
+      return list;
+    }
+
+    // ---------- 7. RENDERING ----------
+    function renderAll() {
+      const items = getComputedItems();
+      document.getElementById('badge-sales-count').textContent = `${state.salesMonths.length}/3 Bln`;
+      document.getElementById('badge-total-items').textContent = items.length;
+      document.getElementById('badge-req-items').textContent = Object.keys(state.activeRequest.items || {}).length;
+
+      renderSalesSlots();
+      renderOtherSlots();
+      renderPlanTable(items);
+      renderReqSection(items);
+    }
+
+    function syncParameterInputs() {
+      document.getElementById('param-periode').value = state.settings.periodeHari;
+      document.getElementById('param-buffer').value = state.settings.bufferPct;
+      document.getElementById('param-leadtime').value = state.settings.leadTime;
+      document.getElementById('param-mutasi').checked = !!state.settings.includeMutasi;
+    }
+
+    function renderSalesSlots() {
+      const count = state.salesMonths.length;
+      document.getElementById('sales-active-pill').textContent = `${count} dari 3 Bulan Terisi`;
+
+      const fifoBanner = document.getElementById('fifo-full-banner');
+      const fifoText = document.getElementById('fifo-full-banner-text');
+      if (count >= 3) {
+        fifoBanner.classList.remove('hidden');
+        fifoText.innerHTML = `<span class="font-semibold">3 slot bulan sudah terisi.</span> Saat Anda mengunggah bulan baru, <span class="font-semibold">${esc(state.salesMonths[0].label)}</span> (Slot 1) akan otomatis digantikan dan 2 bulan terakhir bergeser.`;
+      } else {
+        fifoBanner.classList.add('hidden');
+      }
+
+      const slotTitles = [
+        { title: 'Slot 1: Bulan Terlama', sub: 'Akan tergeser saat unggah bulan ke-4' },
+        { title: 'Slot 2: Bulan Tengah', sub: 'Bergeser ke Slot 1 saat ada bulan baru' },
+        { title: 'Slot 3: Bulan Terbaru', sub: 'Data penjualan paling mutakhir' }
+      ];
+
+      document.getElementById('sales-slots-grid').innerHTML = [0, 1, 2].map((idx) => {
+        const m = state.salesMonths[idx];
+        const info = slotTitles[idx];
+        if (!m) {
+          return `
+            <div class="rounded-2xl border border-dashed border-[var(--hairline)] bg-[var(--canvas)] p-5 flex flex-col justify-between min-h-[180px]">
+              <div>
+                <p class="eyebrow">${info.title}</p>
+                <p class="text-xs text-[var(--ink-secondary)] mt-2">Slot kosong. Gunakan tombol Unggah Penjualan Bulan Baru di atas untuk mengisi.</p>
+              </div>
+              <p class="text-xs text-[var(--ink-secondary)] pt-3 border-t border-[var(--hairline)]">${info.sub}</p>
+            </div>
+          `;
+        }
+        const isOldestFull = idx === 0 && count === 3;
+        return `
+          <div class="rounded-2xl border ${isOldestFull ? 'border-[#E6BE7C] bg-[#FFFDF8]' : 'border-[var(--hairline)] bg-white'} p-5 flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="eyebrow ${isOldestFull ? 'text-[var(--warn-text)]' : ''}">${info.title}</span>
+                ${isOldestFull
+                  ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[var(--warn-bg)] text-[var(--warn-text)]">Tergeser Berikutnya</span>'
+                  : '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[var(--safe-bg)] text-[var(--safe-text)]">Aktif</span>'}
+              </div>
+              <h4 class="text-base font-semibold text-[var(--ink)] mt-2">${esc(m.label)}</h4>
+              <div class="mt-2.5 space-y-1 text-xs text-[var(--ink-secondary)]">
+                <div class="truncate" title="${esc(m.fileName)}">File: <span class="text-[var(--ink)] font-medium">${esc(m.fileName)}</span></div>
+                <div>Diperbarui: ${esc(m.uploadedAt)}</div>
+                <div class="flex flex-wrap gap-2 pt-1.5 tabular-nums">
+                  <span class="px-2.5 py-0.5 rounded-full bg-[var(--surface-tint)] text-[var(--info-text)] font-medium">${fmtNum(m.itemCount)} item</span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-[var(--canvas)] border border-[var(--hairline)] text-[var(--ink)] font-medium">Total: ${fmtNum(m.totalQty)}</span>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 pt-3 border-t border-[var(--hairline)]">
+              <label for="input-sales-slot-${idx}" role="button" tabindex="0"
+                onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();document.getElementById('input-sales-slot-${idx}').click();}"
+                class="btn-pill btn-tint flex-1 text-xs min-h-[40px] px-3">
+                Ganti File
+                <input id="input-sales-slot-${idx}" type="file" accept=".xlsx,.xls,.csv" class="sr-only" onchange="handleSalesFileSelect(event, ${idx}, this)" />
+              </label>
+              <button type="button" onclick="openDeleteModal('sales_${idx}', 'Hapus Penjualan ${esc(m.label)}?', 'Data penjualan bulan ${esc(m.label)} akan dihapus dari cloud.', this)"
+                class="btn-pill btn-danger-tint text-xs min-h-[40px] px-3.5">
+                Hapus
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderOtherSlots() {
+      const slotIcons = {
+        mutasi: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" /></svg>',
+        stok_depo: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" /></svg>',
+        stok_lalu: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>',
+        stok_gudang: '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 21h19.5m-18-18v18m10.5-18v18m6-13.5V21M6.75 6.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75" /></svg>'
+      };
+
+      document.getElementById('other-slots-grid').innerHTML = OTHER_SLOTS.map((slot) => {
+        const ds = state[slot.key];
+        const hasData = !!ds;
+        return `
+          <div class="m-card p-5 flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <span class="icon-badge-sm">${slotIcons[slot.key] || ''}</span>
+                  <h4 class="text-sm font-semibold text-[var(--ink)]">${slot.title}</h4>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium shrink-0 ${hasData ? 'bg-[var(--safe-bg)] text-[var(--safe-text)]' : 'bg-[var(--surface-tint)] text-[var(--ink-secondary)]'}">
+                  ${hasData ? 'Tersimpan' : 'Kosong'}
+                </span>
+              </div>
+              <p class="text-xs text-[var(--ink-secondary)] mt-2.5">${slot.desc}</p>
+              ${hasData ? `
+                <div class="mt-3 rounded-xl bg-[var(--surface-tint)] p-3 text-xs text-[var(--ink-secondary)] space-y-0.5">
+                  <div class="truncate font-medium text-[var(--ink)]" title="${esc(ds.fileName)}">${esc(ds.fileName)}</div>
+                  <div>${esc(ds.uploadedAt)}</div>
+                  <div class="tabular-nums font-medium text-[var(--info-text)]">${fmtNum(ds.itemCount)} item obat</div>
+                </div>
+              ` : `
+                <div class="mt-3 rounded-xl border border-dashed border-[var(--hairline)] p-3 text-xs text-[var(--ink-secondary)] text-center">
+                  Format .xlsx, .xls, atau .csv
+                </div>
+              `}
+            </div>
+            <div class="flex items-center gap-2">
+              <label for="input-other-${slot.key}" role="button" tabindex="0"
+                onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();document.getElementById('input-other-${slot.key}').click();}"
+                class="btn-pill ${hasData ? 'btn-tint' : 'btn-primary'} flex-1 text-xs min-h-[42px] px-3">
+                ${hasData ? 'Perbarui File' : 'Unggah File'}
+                <input id="input-other-${slot.key}" type="file" accept=".xlsx,.xls,.csv" class="sr-only" onchange="handleOtherFileSelect(event, '${slot.key}', this)" />
+              </label>
+              ${hasData ? `
+                <button type="button" aria-label="Hapus ${slot.title}" onclick="openDeleteModal('${slot.key}', 'Hapus ${slot.title}?', 'Data ${slot.title} akan dihapus permanen dari cloud.', this)"
+                  class="btn-pill btn-danger-tint min-h-[42px] px-3 text-xs">
+                  Hapus
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderPlanTable(itemsArg) {
+      const items = itemsArg || getComputedItems();
+      const kpiEl = document.getElementById('plan-kpi-strip');
+      const wrapper = document.getElementById('plan-table-wrapper');
+
+      const totalItems = items.length;
+      const criticalCount = items.filter((i) => i.statusStok === 'Kosong' || i.statusStok === 'Kritis').length;
+      const needOrderCount = items.filter((i) => i.A > 0).length;
+      const gudangIssueCount = items.filter((i) => i.A > 0 && i.stokGudang < i.A).length;
+
+      kpiEl.innerHTML = `
+        <div class="m-card p-5 flex items-center justify-between gap-3">
+          <div>
+            <p class="eyebrow">Total Item Aktif</p>
+            <p class="text-2xl font-medium text-[var(--ink)] mt-1.5 tabular-nums">${fmtNum(totalItems)}</p>
+          </div>
+          <span class="icon-badge" aria-hidden="true">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5m8.25 3v6.75m0 0l-3-3m3 3l3-3M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" /></svg>
+          </span>
+        </div>
+        <div class="m-card p-5 flex items-center justify-between gap-3">
+          <div>
+            <p class="eyebrow">Stok Kritis / Kosong</p>
+            <p class="text-2xl font-medium text-[var(--crit-text)] mt-1.5 tabular-nums">${fmtNum(criticalCount)}</p>
+          </div>
+          <span class="icon-badge bg-[var(--crit-bg)] text-[var(--crit-text)]" aria-hidden="true">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" /></svg>
+          </span>
+        </div>
+        <div class="m-card p-5 flex items-center justify-between gap-3">
+          <div>
+            <p class="eyebrow">Perlu Diminta</p>
+            <p class="text-2xl font-medium text-[var(--primary-action)] mt-1.5 tabular-nums">${fmtNum(needOrderCount)}</p>
+          </div>
+          <span class="icon-badge" aria-hidden="true">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272" /></svg>
+          </span>
+        </div>
+        <div class="m-card p-5 flex items-center justify-between gap-3">
+          <div>
+            <p class="eyebrow">Kendala Stok Gudang</p>
+            <p class="text-2xl font-medium text-[var(--warn-text)] mt-1.5 tabular-nums">${fmtNum(gudangIssueCount)}</p>
+          </div>
+          <span class="icon-badge bg-[var(--warn-bg)] text-[var(--warn-text)]" aria-hidden="true">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 21h19.5m-18-18v18m10.5-18v18m6-13.5V21M6.75 6.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75" /></svg>
+          </span>
+        </div>
+      `;
+
+      if (totalItems === 0) {
+        document.getElementById('plan-result-count').textContent = 'Menampilkan 0 item';
+        wrapper.innerHTML = `
+          <div class="p-12 text-center space-y-3">
+            <h3 class="text-base font-medium text-[var(--ink)]">Belum Ada Data Obat</h3>
+            <p class="text-xs text-[var(--ink-secondary)] max-w-md mx-auto">Unggah data penjualan bulanan dan stok di tab Pusat Data, atau muat data simulasi 3 bulan untuk mulai mencoba.</p>
+            <div class="flex flex-wrap justify-center gap-2.5 pt-2">
+              <button type="button" onclick="switchTab('data')" class="btn-pill btn-primary text-xs">Buka Pusat Data</button>
+              <button type="button" onclick="loadSimulationData()" class="btn-pill btn-tint text-xs">Muat Data Contoh (Simulasi 3 Bulan)</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const q = (document.getElementById('plan-search')?.value || '').trim().toLowerCase();
+      const stokF = document.getElementById('plan-filter-stok')?.value || 'all';
+      const gudangF = document.getElementById('plan-filter-gudang')?.value || 'all';
+      const abcvenF = document.getElementById('plan-filter-abcven')?.value || 'all';
+
+      const filtered = items.filter((it) => {
+        if (q && !it.name.toLowerCase().includes(q) && !it.key.includes(q)) return false;
+        if (stokF !== 'all' && it.statusStok !== stokF) return false;
+        if (gudangF !== 'all' && it.gudangStatus !== gudangF) return false;
+        if (abcvenF.startsWith('ABC:') && it.abc !== abcvenF.split(':')[1]) return false;
+        if (abcvenF.startsWith('VEN:') && it.ven !== abcvenF.split(':')[1]) return false;
+        return true;
+      });
+
+      document.getElementById('plan-result-count').textContent = `Menampilkan ${fmtNum(filtered.length)} dari ${fmtNum(totalItems)} item`;
+
+      if (filtered.length === 0) {
+        wrapper.innerHTML = `<div class="p-10 text-center text-xs text-[var(--ink-secondary)]">Tidak ada obat yang cocok dengan filter pencarian saat ini.</div>`;
+        return;
+      }
+
+      const statusPill = (s) => {
+        const map = {
+          'Kosong': 'bg-[var(--crit-bg)] text-[var(--crit-text)]',
+          'Kritis': 'bg-[var(--crit-bg)] text-[var(--crit-text)]',
+          'Menipis': 'bg-[var(--warn-bg)] text-[var(--warn-text)]',
+          'Aman': 'bg-[var(--safe-bg)] text-[var(--safe-text)]'
+        };
+        return `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium ${map[s] || ''}">${s}</span>`;
+      };
+
+      const mLabels = state.salesMonths.map((m, i) => m.label ? m.label.split(' ')[0] : `Bln ${i + 1}`);
+
+      wrapper.innerHTML = `
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-[var(--surface-tint)] border-b border-[var(--hairline)] text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
+                <th class="sticky-col py-3.5 px-4 min-w-[220px]">Nama Obat &amp; Satuan</th>
+                <th class="py-3.5 px-3 text-right min-w-[140px]">Pemakaian (${mLabels.length ? mLabels.join(' / ') : 'Bln'})</th>
+                <th class="py-3.5 px-3 text-right">Rata2/Bln</th>
+                <th class="py-3.5 px-3 text-right">Lalu ke Depo</th>
+                <th class="py-3.5 px-3 text-center">Status Depo</th>
+                <th class="py-3.5 px-3 text-right">Datang / Mutasi</th>
+                <th class="py-3.5 px-3 text-right">Stok Gudang</th>
+                <th class="py-3.5 px-3 text-center">ABC / VEN</th>
+                <th class="py-3.5 px-3 text-right bg-[#E1F1F8]">Saran (A)</th>
+                <th class="py-3.5 px-4 text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--hairline)] text-xs">
+              ${filtered.map((it) => {
+                const inReq = !!state.activeRequest.items?.[it.key];
+                const diffStr = it.selisihBulanLalu > 0 ? `+${fmtNum(it.selisihBulanLalu)}` : fmtNum(it.selisihBulanLalu);
+                const diffColor = it.selisihBulanLalu < 0 ? 'text-[var(--crit-text)]' : (it.selisihBulanLalu > 0 ? 'text-[var(--safe-text)]' : 'text-[var(--ink-secondary)]');
+                const salesCols = state.salesMonths.length > 0
+                  ? it.salesByMonth.slice(0, state.salesMonths.length).map((v) => fmtNum(v)).join(' / ')
+                  : '-';
+
+                return `
+                  <tr class="hover:bg-[#F4FAFD] transition-colors">
+                    <td class="sticky-col py-3.5 px-4">
+                      <div class="font-medium text-[var(--ink)]">${esc(it.name)}</div>
+                      <div class="text-[11px] text-[var(--ink-secondary)] mt-0.5">${esc(it.satuan)}${it.harga > 0 ? ', ' + fmtRp(it.harga) : ''}</div>
+                      ${it.flags.length ? `<div class="flex flex-wrap gap-1 mt-1.5">${it.flags.map((f) => `<span class="px-2 py-0.5 rounded-full text-[10px] font-medium" style="background:${f.bg};color:${f.text};">${f.label}</span>`).join('')}</div>` : ''}
+                    </td>
+                    <td class="py-3.5 px-3 text-right tabular-nums text-[var(--ink)] whitespace-nowrap">${salesCols}</td>
+                    <td class="py-3.5 px-3 text-right tabular-nums">
+                      <div class="font-semibold text-[var(--ink)]">${fmtNum(it.avgBulanan)}</div>
+                      <div class="text-[11px] text-[var(--ink-secondary)]">${it.avgHarian.toFixed(1)}/hr</div>
+                    </td>
+                    <td class="py-3.5 px-3 text-right tabular-nums whitespace-nowrap">
+                      <div class="text-[var(--ink)]">${fmtNum(it.stokBulanLalu)} ke <span class="font-semibold">${fmtNum(it.stokDepo)}</span></div>
+                      <div class="text-[11px] font-medium ${diffColor}">${diffStr}</div>
+                    </td>
+                    <td class="py-3.5 px-3 text-center">${statusPill(it.statusStok)}</td>
+                    <td class="py-3.5 px-3 text-right tabular-nums whitespace-nowrap">
+                      <span class="text-[var(--info-text)] font-medium">+${fmtNum(it.barangMasuk)}</span> /
+                      <span class="text-[var(--ink-secondary)]">-${fmtNum(it.keluarDepo)}</span>
+                    </td>
+                    <td class="py-3.5 px-3 text-right tabular-nums font-semibold ${it.stokGudang <= 0 ? 'text-[var(--crit-text)]' : 'text-[var(--ink)]'}">
+                      ${fmtNum(it.stokGudang)}
+                    </td>
+                    <td class="py-3.5 px-3 text-center">
+                      <div class="inline-flex items-center gap-1.5">
+                        <span class="px-2 py-0.5 rounded-md bg-[var(--surface-tint)] text-[var(--info-text)] font-semibold text-[11px]">${it.abc}</span>
+                        <select aria-label="Kelas VEN untuk ${esc(it.name)}" onchange="updateVen('${it.key}', this.value)"
+                          class="m-input min-h-[36px] px-2 text-xs font-medium">
+                          <option value="" ${!it.ven ? 'selected' : ''}>-</option>
+                          <option value="V" ${it.ven === 'V' ? 'selected' : ''}>V</option>
+                          <option value="E" ${it.ven === 'E' ? 'selected' : ''}>E</option>
+                          <option value="N" ${it.ven === 'N' ? 'selected' : ''}>N</option>
+                        </select>
+                      </div>
+                    </td>
+                    <td class="py-3.5 px-3 text-right tabular-nums bg-[var(--surface-tint)]/70">
+                      <div class="text-sm font-semibold text-[var(--primary-action)]">${fmtNum(it.A)}</div>
+                      ${it.A > 0 && it.stokGudang < it.A ? `<div class="text-[11px] text-[var(--warn-text)] font-medium">Ready: ${fmtNum(it.saranRealistis)}</div>` : ''}
+                    </td>
+                    <td class="py-3.5 px-4 text-center">
+                      ${inReq ? `
+                        <button type="button" onclick="toggleInReq('${it.key}', false)"
+                          class="btn-pill min-h-[38px] px-3.5 text-xs bg-[var(--safe-bg)] text-[var(--safe-text)] hover:bg-[var(--crit-bg)] hover:text-[var(--crit-text)]">
+                          Di Permintaan
+                        </button>
+                      ` : `
+                        <button type="button" onclick="toggleInReq('${it.key}', true)"
+                          class="btn-pill btn-tint min-h-[38px] px-3.5 text-xs">
+                          Tambah ke Permintaan
+                        </button>
+                      `}
+                    </td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderReqSection(itemsArg) {
+      const allItems = itemsArg || getComputedItems();
+      const itemMap = Object.fromEntries(allItems.map((i) => [i.key, i]));
+      const req = state.activeRequest;
+      const reqEntries = Object.entries(req.items || {});
+      const isPengadaan = state.role === 'pengadaan';
+      const isSupervisi = state.role === 'supervisi';
+
+      document.getElementById('req-doc-number').value = req.docNumber || '';
+      document.getElementById('req-doc-date').value = req.docDate || new Date().toISOString().slice(0, 10);
+      document.getElementById('req-petugas').value = req.petugas || '';
+      document.getElementById('req-note-pengadaan').value = req.catatanPengadaan || '';
+      document.getElementById('req-note-supervisi').value = req.catatanSupervisi || '';
+
+      document.getElementById('req-petugas').disabled = !isPengadaan;
+      document.getElementById('req-note-pengadaan').disabled = !isPengadaan;
+      document.getElementById('req-note-supervisi').disabled = !isSupervisi;
+
+      const statusBadge = (st) => {
+        const map = {
+          'Draft': 'bg-[var(--surface-tint)] text-[var(--ink-secondary)]',
+          'Menunggu Supervisi': 'bg-[var(--warn-bg)] text-[var(--warn-text)]',
+          'Disetujui': 'bg-[var(--safe-bg)] text-[var(--safe-text)]',
+          'Perlu Revisi': 'bg-[var(--crit-bg)] text-[var(--crit-text)]'
+        };
+        return `<span class="px-3 py-1 rounded-full text-xs font-medium ${map[st] || map['Draft']}">${esc(st || 'Draft')}</span>`;
+      };
+      document.getElementById('req-overall-status').innerHTML = `
+        ${statusBadge(req.overallStatus)}
+        <span class="text-[11px] text-[var(--ink-secondary)]">${req.updatedAt ? esc(req.updatedAt) : ''}</span>
+      `;
+
+      let totalEst = 0;
+      let overGudangCount = 0;
+      reqEntries.forEach(([key, r]) => {
+        const it = itemMap[key];
+        const qty = Number(r.qtyDiminta || 0);
+        if (it) {
+          totalEst += qty * it.harga;
+          if (qty > it.stokGudang) overGudangCount++;
+        }
+      });
+
+      document.getElementById('req-summary-strip').innerHTML = `
+        <div class="m-card p-5 flex items-center justify-between gap-3">
+          <div>
+            <p class="eyebrow">Total Item Diminta</p>
+            <p class="text-2xl font-medium text-[var(--ink)] mt-1 tabular-nums">${fmtNum(reqEntries.length)}</p>
+          </div>
+          <span class="icon-badge" aria-hidden="true">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75zm0 5.25h.007v.008H3.75V12zm0 5.25h.007v.008H3.75v-.008z" /></svg>
+          </span>
+        </div>
+        <div class="m-card p-5 flex items-center justify-between gap-3">
+          <div>
+            <p class="eyebrow">Estimasi Nilai</p>
+            <p class="text-2xl font-medium text-[var(--primary-action)] mt-1 tabular-nums">${totalEst > 0 ? fmtRp(totalEst) : '-'}</p>
+          </div>
+          <span class="icon-badge" aria-hidden="true">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375" /></svg>
+          </span>
+        </div>
+        <div class="m-card p-5 flex items-center justify-between gap-3">
+          <div>
+            <p class="eyebrow">Melebihi Stok Gudang</p>
+            <p class="text-2xl font-medium ${overGudangCount > 0 ? 'text-[var(--warn-text)]' : 'text-[var(--safe-text)]'} mt-1 tabular-nums">${fmtNum(overGudangCount)}</p>
+          </div>
+          <span class="icon-badge ${overGudangCount > 0 ? 'bg-[var(--warn-bg)] text-[var(--warn-text)]' : 'bg-[var(--safe-bg)] text-[var(--safe-text)]'}" aria-hidden="true">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" /></svg>
+          </span>
+        </div>
+      `;
+
+      const hintEl = document.getElementById('req-workflow-hint');
+      const btnEl = document.getElementById('req-workflow-buttons');
+      if (isPengadaan) {
+        hintEl.innerHTML = '<span class="font-semibold">Bagian Pengadaan:</span> Sesuaikan Jumlah Diminta dan catatan tiap item, lalu ajukan ke Supervisi.';
+        btnEl.innerHTML = `
+          <button type="button" onclick="submitRequestWorkflow('Menunggu Supervisi')" ${reqEntries.length === 0 ? 'disabled' : ''} class="btn-pill btn-primary text-xs">
+            Simpan Permintaan ke Gudang dan Ajukan Supervisi
+          </button>
+        `;
+      } else {
+        hintEl.innerHTML = '<span class="font-semibold">Supervisi:</span> Tinjau daftar permintaan, tambahkan Catatan Supervisi, lalu setujui atau minta revisi.';
+        btnEl.innerHTML = `
+          <button type="button" onclick="submitRequestWorkflow('Perlu Revisi')" ${reqEntries.length === 0 ? 'disabled' : ''} class="btn-pill btn-danger-tint text-xs">
+            Minta Revisi
+          </button>
+          <button type="button" onclick="submitRequestWorkflow('Disetujui')" ${reqEntries.length === 0 ? 'disabled' : ''} class="btn-pill btn-safe text-xs">
+            Setujui Permintaan
+          </button>
+        `;
+      }
+
+      const wrapper = document.getElementById('req-table-wrapper');
+      if (reqEntries.length === 0) {
+        wrapper.innerHTML = `
+          <div class="p-12 text-center space-y-3">
+            <h3 class="text-base font-medium text-[var(--ink)]">Keranjang Permintaan Masih Kosong</h3>
+            <p class="text-xs text-[var(--ink-secondary)] max-w-md mx-auto">Pilih obat dari tab Perencanaan &amp; Pantauan Stok untuk mulai menyusun lembar permintaan ke gudang.</p>
+            <button type="button" onclick="switchTab('plan')" class="btn-pill btn-primary text-xs">Buka Perencanaan &amp; Pantauan Stok</button>
+          </div>
+        `;
+      } else {
+        wrapper.innerHTML = `
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-[var(--surface-tint)] border-b border-[var(--hairline)] text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
+                  <th class="sticky-col py-3.5 px-4 min-w-[200px]">Nama Obat</th>
+                  <th class="py-3.5 px-3 text-right">Stok Depo</th>
+                  <th class="py-3.5 px-3 text-right">Stok Gudang</th>
+                  <th class="py-3.5 px-3 text-right">Saran (A)</th>
+                  <th class="py-3.5 px-3 text-center">Jumlah Diminta</th>
+                  <th class="py-3.5 px-3 min-w-[220px]">Keterangan / Catatan Item</th>
+                  <th class="py-3.5 px-4 text-center">Hapus</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[var(--hairline)] text-xs">
+                ${reqEntries.map(([key, r]) => {
+                  const it = itemMap[key] || { name: r.name || key, satuan: r.satuan || 'Unit', stokDepo: 0, stokGudang: 0, A: 0 };
+                  const qtyDim = r.qtyDiminta ?? it.A;
+                  const overGudang = qtyDim > it.stokGudang;
+                  return `
+                    <tr class="hover:bg-[#F4FAFD]">
+                      <td class="sticky-col py-3.5 px-4">
+                        <div class="font-medium text-[var(--ink)]">${esc(it.name)}</div>
+                        <div class="text-[11px] text-[var(--ink-secondary)]">${esc(it.satuan)}</div>
+                        ${overGudang ? '<span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-[var(--warn-bg)] text-[var(--warn-text)]">Melebihi stok gudang</span>' : ''}
+                      </td>
+                      <td class="py-3.5 px-3 text-right tabular-nums">${fmtNum(it.stokDepo)}</td>
+                      <td class="py-3.5 px-3 text-right tabular-nums font-semibold ${it.stokGudang <= 0 ? 'text-[var(--crit-text)]' : 'text-[var(--ink)]'}">${fmtNum(it.stokGudang)}</td>
+                      <td class="py-3.5 px-3 text-right tabular-nums font-semibold text-[var(--primary-action)]">${fmtNum(it.A)}</td>
+                      <td class="py-3.5 px-3 text-center">
+                        <input type="number" min="0" aria-label="Jumlah diminta untuk ${esc(it.name)}" value="${qtyDim}"
+                          onchange="updateReqItem('${key}', 'qtyDiminta', Math.max(0, Number(this.value) || 0))"
+                          class="m-input w-24 text-center font-medium tabular-nums" />
+                      </td>
+                      <td class="py-3.5 px-3">
+                        <input type="text" aria-label="Catatan item ${esc(it.name)}" value="${esc(r.catatan || '')}" placeholder="Catatan pembulatan / kemasan..."
+                          onchange="updateReqItem('${key}', 'catatan', this.value)"
+                          class="m-input w-full text-xs" />
+                      </td>
+                      <td class="py-3.5 px-4 text-center">
+                        <button type="button" onclick="toggleInReq('${key}', false)" class="btn-pill btn-danger-tint min-h-[38px] px-3.5 text-xs">
+                          Hapus
+                        </button>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      // Render History List
+      const histEl = document.getElementById('req-history-list');
+      if (!state.requestHistory.length) {
+        histEl.innerHTML = `<p class="text-xs text-[var(--ink-secondary)]">Belum ada riwayat permintaan yang disimpan ke cloud.</p>`;
+      } else {
+        histEl.innerHTML = state.requestHistory.map((h) => `
+          <div class="rounded-xl border border-[var(--hairline)] bg-[var(--canvas)] px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div class="space-y-0.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-semibold text-[var(--ink)]">${esc(h.docNumber || 'Tanpa Nomor')}</span>
+                ${statusBadge(h.overallStatus)}
+              </div>
+              <p class="text-[var(--ink-secondary)]">
+                Tanggal: ${esc(h.docDate || '-')} | Petugas: ${esc(h.petugas || '-')} | ${fmtNum(Object.keys(h.items || {}).length)} item | Diperbarui: ${esc(h.updatedAt || '-')}
+              </p>
+            </div>
+            <button type="button" onclick="loadHistoryRequest('${esc(h.id)}')" class="btn-pill btn-tint min-h-[38px] px-4 text-xs">
+              Buka &amp; Tinjau
+            </button>
+          </div>
+        `).join('');
+      }
+    }
+
+    // ---------- 8. EXCEL UPLOAD & AUTO-MAPPING ----------
+    function autoDetectHeader(headers, hints) {
+      const low = headers.map((h) => ({ orig: h, l: h.toLowerCase().trim() }));
+      for (const hint of hints) {
+        const exact = low.find((x) => x.l === hint);
+        if (exact) return exact.orig;
+      }
+      for (const hint of hints) {
+        const part = low.find((x) => x.l.includes(hint));
+        if (part) return part.orig;
+      }
+      return '';
+    }
+
+    function readExcelFile(file, callback) {
+      hideInlineError();
+      if (typeof XLSX === 'undefined') {
+        showInlineError('Pustaka pembaca Excel (SheetJS) masih dimuat. Tunggu beberapa detik lalu ulangi.');
+        return;
+      }
+      setSyncStatus('saving', 'Membaca Excel...');
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+          const ws = wb.Sheets[wb.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+          if (!rows.length) {
+            setSyncStatus('saved');
+            showInlineError('File Excel/CSV kosong. Pastikan baris pertama berisi nama kolom.');
+            return;
+          }
+          setSyncStatus('saved');
+          callback(Object.keys(rows[0]), rows);
+        } catch (err) {
+          console.error(err);
+          setSyncStatus('error', 'Gagal Membaca File');
+          showInlineError('File gagal dibaca. Pastikan formatnya .xlsx, .xls, atau .csv yang valid.');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    window.handleSalesFileSelect = function (event, targetSlot, triggerEl) {
+      const file = event.target.files?.[0];
+      event.target.value = '';
+      if (!file) return;
+      lastModalTrigger = triggerEl || document.activeElement;
+
+      const labelInput = document.getElementById('sales-month-label').value.trim();
+      const label = targetSlot === 'auto'
+        ? (labelInput || getDefaultMonthLabel())
+        : (state.salesMonths[targetSlot]?.label || labelInput || getDefaultMonthLabel());
+
+      readExcelFile(file, (headers, rows) => {
+        state.pendingUpload = { type: 'sales', targetSlot, label, fileName: file.name, headers, rows };
+        openMappingModal(`Penjualan: ${label}`, SALES_FIELDS, headers, rows, targetSlot === 'auto' && state.salesMonths.length >= 3);
+      });
+    };
+
+    window.handleOtherFileSelect = function (event, slotKey, triggerEl) {
+      const file = event.target.files?.[0];
+      event.target.value = '';
+      if (!file) return;
+      lastModalTrigger = triggerEl || document.activeElement;
+      const slot = OTHER_SLOTS.find((s) => s.key === slotKey);
+      readExcelFile(file, (headers, rows) => {
+        state.pendingUpload = { type: 'other', slotKey, fileName: file.name, headers, rows };
+        openMappingModal(slot.title, slot.fields, headers, rows, false);
+      });
+    };
+
+    function openMappingModal(title, fields, headers, rows, showFifoWarn) {
+      document.getElementById('mapping-title').textContent = `Pemetaan Kolom: ${title}`;
+      document.getElementById('mapping-subtitle').textContent = `${fmtNum(rows.length)} baris terdeteksi. Periksa kecocokan kolom sebelum menyimpan.`;
+
+      const fifoNote = document.getElementById('mapping-fifo-note');
+      if (showFifoWarn) {
+        fifoNote.classList.remove('hidden');
+        fifoNote.innerHTML = `
+          <div class="font-semibold">Pratinjau Rolling FIFO (3 Bulan Penuh):</div>
+          <p>Slot 1 (<strong>${esc(state.salesMonths[0].label)}</strong>) akan dihapus. Slot 2 (<strong>${esc(state.salesMonths[1].label)}</strong>) bergeser ke Slot 1, Slot 3 (<strong>${esc(state.salesMonths[2].label)}</strong>) bergeser ke Slot 2, dan <strong>${esc(state.pendingUpload.label)}</strong> masuk ke Slot 3.</p>
+        `;
+      } else {
+        fifoNote.classList.add('hidden');
+      }
+
+      document.getElementById('mapping-fields').innerHTML = fields.map((f) => {
+        const det = autoDetectHeader(headers, f.hints);
+        return `
+          <div>
+            <label for="map-sel-${f.id}" class="block text-xs font-medium text-[var(--ink)] mb-1">${f.label}</label>
+            <select id="map-sel-${f.id}" class="m-input w-full text-xs">
+              <option value="">(Tidak Dipetakan)</option>
+              ${headers.map((h) => `<option value="${esc(h)}" ${h === det ? 'selected' : ''}>${esc(h)}</option>`).join('')}
+            </select>
+          </div>
+        `;
+      }).join('');
+
+      const sampleStr = JSON.stringify(rows[0]);
+      document.getElementById('mapping-preview').innerHTML = `<strong>Contoh baris 1:</strong> ${esc(sampleStr.slice(0, 220))}${sampleStr.length > 220 ? '...' : ''}`;
+      const modal = document.getElementById('modal-mapping');
+      modal.classList.remove('hidden');
+      modal.querySelector('select, button')?.focus();
+    }
+
+    window.confirmMappingAndSave = async function () {
+      if (!currentUser || !state.pendingUpload) return;
+      const p = state.pendingUpload;
+      const fields = p.type === 'sales' ? SALES_FIELDS : OTHER_SLOTS.find((s) => s.key === p.slotKey).fields;
+
+      const mapping = {};
+      for (const f of fields) {
+        const val = document.getElementById(`map-sel-${f.id}`)?.value || '';
+        if (f.required && !val) {
+          showToast(`Kolom "${f.label}" wajib dipilih.`, 'error');
+          return;
+        }
+        mapping[f.id] = val;
+      }
+
+      closeModal('modal-mapping');
+      setSyncStatus('saving', 'Menyimpan ke Cloud...');
+
+      try {
+        const nowStr = new Date().toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+
+        if (p.type === 'sales') {
+          const items = {};
+          let totalQty = 0;
+          for (const r of p.rows) {
+            const rawName = String(r[mapping.name] || '').trim();
+            if (!rawName) continue;
+            const key = normalizeKey(rawName);
+            const qty = parseNum(r[mapping.qty]);
+            totalQty += qty;
+            if (!items[key]) {
+              items[key] = { name: rawName, satuan: mapping.satuan ? String(r[mapping.satuan] || '').trim() : '', qty: 0, harga: 0 };
+            }
+            items[key].qty += qty;
+            if (mapping.harga && r[mapping.harga] !== '') items[key].harga = parseNum(r[mapping.harga]);
+          }
+
+          const newMonthObj = {
+            label: p.label,
+            fileName: p.fileName,
+            uploadedAt: nowStr,
+            itemCount: Object.keys(items).length,
+            totalQty,
+            items
+          };
+
+          const nextMonths = [...state.salesMonths];
+          if (p.targetSlot === 'auto') {
+            if (nextMonths.length < 3) nextMonths.push(newMonthObj);
+            else { nextMonths.shift(); nextMonths.push(newMonthObj); }
+          } else {
+            nextMonths[p.targetSlot] = newMonthObj;
+          }
+
+          await persistSalesMonths(nextMonths);
+          showToast(`Penjualan "${p.label}" berhasil disimpan (${newMonthObj.itemCount} item).`, 'success');
+        } else {
+          const items = {};
+          for (const r of p.rows) {
+            const rawName = String(r[mapping.name] || '').trim();
+            if (!rawName) continue;
+            const key = normalizeKey(rawName);
+            if (p.slotKey === 'mutasi') {
+              if (!items[key]) items[key] = { name: rawName, barangMasuk: 0, keluarDepo: 0 };
+              if (mapping.barangMasuk) items[key].barangMasuk += parseNum(r[mapping.barangMasuk]);
+              if (mapping.keluarDepo) items[key].keluarDepo += parseNum(r[mapping.keluarDepo]);
+            } else {
+              if (!items[key]) items[key] = { name: rawName, satuan: mapping.satuan ? String(r[mapping.satuan] || '').trim() : '', qty: 0 };
+              items[key].qty = parseNum(r[mapping.qty]);
+            }
+          }
+
+          await setDoc(getDocRef(p.slotKey), {
+            fileName: p.fileName,
+            uploadedAt: nowStr,
+            itemCount: Object.keys(items).length,
+            items
+          });
+          showToast(`Data berhasil disimpan (${Object.keys(items).length} item).`, 'success');
+        }
+
+        if (state.isSimulation) {
+          await setDoc(getDocRef('settings'), { ...state.settings, isSimulation: false });
+        }
+        setSyncStatus('saved');
+      } catch (err) {
+        console.error(err);
+        setSyncStatus('error');
+        showInlineError('Gagal menyimpan data ke cloud: ' + err.message);
+      }
+    };
+
+    async function persistSalesMonths(monthsArray) {
+      for (let i = 0; i < 3; i++) {
+        if (monthsArray[i]) await setDoc(getDocRef(`sales_m${i}`), monthsArray[i]);
+        else await deleteDoc(getDocRef(`sales_m${i}`));
+      }
+    }
+
+    // ---------- 9. SETTINGS, VEN & REQUISITION ACTIONS ----------
+    window.saveSettingsToCloud = async function () {
+      if (!currentUser) return;
+      setSyncStatus('saving');
+      try {
+        await setDoc(getDocRef('settings'), {
+          periodeHari: Math.max(1, Number(document.getElementById('param-periode').value) || 30),
+          bufferPct: Math.max(0, Number(document.getElementById('param-buffer').value) || 0),
+          leadTime: Math.max(0, Number(document.getElementById('param-leadtime').value) || 0),
+          includeMutasi: !!document.getElementById('param-mutasi').checked,
+          isSimulation: !!state.isSimulation
+        });
+        setSyncStatus('saved');
+        showToast('Pengaturan perencanaan tersimpan.', 'success');
+      } catch (err) {
+        setSyncStatus('error');
+        showInlineError('Gagal menyimpan pengaturan.');
+      }
+    };
+
+    window.updateVen = async function (key, val) {
+      if (!currentUser) return;
+      setSyncStatus('saving');
+      try {
+        const nextMap = { ...state.venMap, [key]: val };
+        if (!val) delete nextMap[key];
+        await setDoc(getDocRef('ven_map'), { map: nextMap });
+        setSyncStatus('saved');
+      } catch (err) {
+        setSyncStatus('error');
+        showInlineError('Gagal menyimpan kelas VEN.');
+      }
+    };
+
+    async function persistRequestsDoc(activeReq, historyArr) {
+      if (!currentUser) return;
+      setSyncStatus('saving');
+      try {
+        const nowStr = new Date().toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+        const updatedActive = { ...activeReq, updatedAt: nowStr };
+        await setDoc(getDocRef('requests'), {
+          active: updatedActive,
+          history: historyArr !== undefined ? historyArr : state.requestHistory
+        });
+        setSyncStatus('saved');
+      } catch (err) {
+        setSyncStatus('error');
+        showInlineError('Gagal menyimpan data permintaan.');
+      }
+    }
+
+    window.saveReqMeta = function () {
+      persistRequestsDoc({
+        ...state.activeRequest,
+        docNumber: document.getElementById('req-doc-number').value.trim(),
+        docDate: document.getElementById('req-doc-date').value,
+        petugas: document.getElementById('req-petugas').value.trim(),
+        catatanPengadaan: document.getElementById('req-note-pengadaan').value.trim(),
+        catatanSupervisi: document.getElementById('req-note-supervisi').value.trim()
+      });
+    };
+
+    window.toggleInReq = function (key, add) {
+      const nextItems = { ...(state.activeRequest.items || {}) };
+      if (add) {
+        const it = getComputedItems().find((x) => x.key === key);
+        nextItems[key] = {
+          name: it?.name || key,
+          satuan: it?.satuan || 'Unit',
+          qtyDiminta: it?.A || 0,
+          catatan: ''
+        };
+      } else {
+        delete nextItems[key];
+      }
+      persistRequestsDoc({ ...state.activeRequest, items: nextItems });
+      showToast(add ? 'Obat ditambahkan ke Permintaan.' : 'Obat dihapus dari Permintaan.', 'info');
+    };
+
+    window.selectAllNeedOrder = function () {
+      const items = getComputedItems().filter((i) => i.A > 0);
+      if (!items.length) { showToast('Tidak ada obat dengan saran order lebih dari 0.', 'info'); return; }
+      const nextItems = { ...(state.activeRequest.items || {}) };
+      let added = 0;
+      items.forEach((it) => {
+        if (!nextItems[it.key]) {
+          nextItems[it.key] = { name: it.name, satuan: it.satuan, qtyDiminta: it.A, catatan: '' };
+          added++;
+        }
+      });
+      if (!added) { showToast('Semua obat yang perlu diminta sudah ada di daftar.', 'info'); return; }
+      persistRequestsDoc({ ...state.activeRequest, items: nextItems });
+      showToast(`${added} obat dimasukkan ke Daftar Permintaan.`, 'success');
+    };
+
+    window.updateReqItem = function (key, field, value) {
+      const nextItems = { ...(state.activeRequest.items || {}) };
+      if (!nextItems[key]) return;
+      nextItems[key] = { ...nextItems[key], [field]: value };
+      persistRequestsDoc({ ...state.activeRequest, items: nextItems });
+    };
+
+    window.submitRequestWorkflow = function (nextStatus) {
+      const nowStr = new Date().toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+      const updated = {
+        ...state.activeRequest,
+        docNumber: document.getElementById('req-doc-number').value.trim() || state.activeRequest.docNumber,
+        docDate: document.getElementById('req-doc-date').value || state.activeRequest.docDate,
+        petugas: document.getElementById('req-petugas').value.trim(),
+        catatanPengadaan: document.getElementById('req-note-pengadaan').value.trim(),
+        catatanSupervisi: document.getElementById('req-note-supervisi').value.trim(),
+        overallStatus: nextStatus,
+        updatedAt: nowStr
+      };
+      const nextHistory = [updated, ...state.requestHistory.filter((h) => h.id !== updated.id)].slice(0, 20);
+      persistRequestsDoc(updated, nextHistory);
+      showToast(`Permintaan berhasil diperbarui dengan status "${nextStatus}".`, 'success');
+    };
+
+    window.createNewRequestDraft = function () {
+      const fresh = defaultReq();
+      fresh.docNumber = `PGD/${new Date().getFullYear()}/${String(new Date().getMonth() + 1).padStart(2, '0')}/${String(state.requestHistory.length + 1).padStart(3, '0')}`;
+      persistRequestsDoc(fresh);
+      showToast('Draf permintaan baru dibuat.', 'info');
+    };
+
+    window.loadHistoryRequest = function (id) {
+      const found = state.requestHistory.find((h) => h.id === id);
+      if (!found) return;
+      persistRequestsDoc(found);
+      showToast(`Memuat dokumen ${found.docNumber}.`, 'info');
+    };
+
+    // ---------- 10. SIMULATION & 2-STEP DELETE ----------
+    window.loadSimulationData = async function () {
+      if (!currentUser) return;
+      setSyncStatus('saving', 'Memuat Data Simulasi...');
+      const nowStr = new Date().toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+
+      const baseDrugs = [
+        { name: 'Paracetamol 500 mg Tab', satuan: 'Tablet', harga: 250, m: [1650, 1800, 1950], masuk: 500, mutasi: 100, depo: 400, lalu: 900, gudang: 5000, ven: 'E' },
+        { name: 'Amoxicillin 500 mg Kap', satuan: 'Kapsul', harga: 650, m: [1100, 1200, 1300], masuk: 0, mutasi: 150, depo: 90, lalu: 600, gudang: 800, ven: 'V' },
+        { name: 'Ceftriaxone 1 g Inj', satuan: 'Vial', harga: 14500, m: [280, 310, 310], masuk: 50, mutasi: 20, depo: 15, lalu: 85, gudang: 200, ven: 'V' },
+        { name: 'Omeprazole 20 mg Kap', satuan: 'Kapsul', harga: 550, m: [850, 900, 950], masuk: 0, mutasi: 0, depo: 0, lalu: 300, gudang: 0, ven: 'E' },
+        { name: 'NaCl 0.9% 500 mL Infus', satuan: 'Botol', harga: 8500, m: [550, 600, 650], masuk: 100, mutasi: 40, depo: 110, lalu: 240, gudang: 1500, ven: 'V' },
+        { name: 'Amlodipine 5 mg Tab', satuan: 'Tablet', harga: 350, m: [1400, 1500, 1600], masuk: 0, mutasi: 0, depo: 2600, lalu: 2100, gudang: 4000, ven: 'E' },
+        { name: 'Vitamin B Complex Tab', satuan: 'Tablet', harga: 180, m: [800, 900, 1000], masuk: 0, mutasi: 50, depo: 180, lalu: 420, gudang: 2500, ven: 'N' }
+      ];
+
+      const monthLabels = ['September 2026', 'Oktober 2026', 'November 2026'];
+      const salesMonths = monthLabels.map((label, idx) => {
+        const items = {};
+        let totalQty = 0;
+        baseDrugs.forEach((d) => {
+          const key = normalizeKey(d.name);
+          items[key] = { name: d.name, satuan: d.satuan, qty: d.m[idx], harga: d.harga };
+          totalQty += d.m[idx];
+        });
+        return { label, fileName: `Simulasi_${label.replace(/\s+/g, '_')}.xlsx`, uploadedAt: nowStr, itemCount: baseDrugs.length, totalQty, items };
+      });
+
+      const mutasi = { fileName: 'Simulasi_Keluar_Masuk.xlsx', uploadedAt: nowStr, itemCount: baseDrugs.length, items: {} };
+      const stokDepo = { fileName: 'Simulasi_Stok_Depo.xlsx', uploadedAt: nowStr, itemCount: baseDrugs.length, items: {} };
+      const stokLalu = { fileName: 'Simulasi_Stok_Bulan_Lalu.xlsx', uploadedAt: nowStr, itemCount: baseDrugs.length, items: {} };
+      const stokGudang = { fileName: 'Simulasi_Stok_Gudang.xlsx', uploadedAt: nowStr, itemCount: baseDrugs.length, items: {} };
+      const venMap = {};
+
+      baseDrugs.forEach((d) => {
+        const key = normalizeKey(d.name);
+        mutasi.items[key] = { name: d.name, barangMasuk: d.masuk, keluarDepo: d.mutasi };
+        stokDepo.items[key] = { name: d.name, satuan: d.satuan, qty: d.depo };
+        stokLalu.items[key] = { name: d.name, qty: d.lalu };
+        stokGudang.items[key] = { name: d.name, qty: d.gudang };
+        venMap[key] = d.ven;
+      });
+
+      try {
+        await persistSalesMonths(salesMonths);
+        await setDoc(getDocRef('mutasi'), mutasi);
+        await setDoc(getDocRef('stok_depo'), stokDepo);
+        await setDoc(getDocRef('stok_lalu'), stokLalu);
+        await setDoc(getDocRef('stok_gudang'), stokGudang);
+        await setDoc(getDocRef('ven_map'), { map: venMap });
+        await setDoc(getDocRef('settings'), { ...state.settings, isSimulation: true });
+        setSyncStatus('saved');
+        showToast('Data contoh simulasi 3 bulan berhasil dimuat.', 'success');
+      } catch (err) {
+        setSyncStatus('error');
+        showInlineError('Gagal memuat data simulasi.');
+      }
+    };
+
+    window.openDeleteModal = function (target, title, desc, triggerEl) {
+      lastModalTrigger = triggerEl || document.activeElement;
+      pendingDeleteTarget = target;
+      document.getElementById('delete-modal-title').textContent = title;
+      document.getElementById('delete-modal-desc').textContent = desc;
+      document.getElementById('delete-confirm-input').value = '';
+      document.getElementById('btn-confirm-delete').disabled = true;
+      document.getElementById('modal-delete').classList.remove('hidden');
+      document.getElementById('delete-confirm-input').focus();
+    };
+
+    window.checkDeleteConfirmInput = function () {
+      document.getElementById('btn-confirm-delete').disabled = document.getElementById('delete-confirm-input').value.trim() !== 'HAPUS';
+    };
+
+    window.executeDeleteTarget = async function () {
+      if (!currentUser || !pendingDeleteTarget) return;
+      const target = pendingDeleteTarget;
+      closeModal('modal-delete');
+      setSyncStatus('saving', 'Menghapus Data...');
+
+      try {
+        if (target === 'all') {
+          const ids = ['sales_m0', 'sales_m1', 'sales_m2', 'mutasi', 'stok_depo', 'stok_lalu', 'stok_gudang', 'ven_map', 'requests'];
+          for (const id of ids) await deleteDoc(getDocRef(id));
+          await setDoc(getDocRef('settings'), { ...state.settings, isSimulation: false });
+          showToast('Seluruh data cloud berhasil dihapus.', 'info');
+        } else if (target.startsWith('sales_')) {
+          const idx = Number(target.split('_')[1]);
+          const nextMonths = state.salesMonths.filter((_, i) => i !== idx);
+          await persistSalesMonths(nextMonths);
+          showToast('Slot penjualan berhasil dihapus.', 'info');
+        } else {
+          await deleteDoc(getDocRef(target));
+          showToast('Dataset berhasil dihapus.', 'info');
+        }
+        setSyncStatus('saved');
+      } catch (err) {
+        setSyncStatus('error');
+        showInlineError('Gagal menghapus data dari cloud.');
+      }
+    };
+
+    // ---------- 11. TEMPLATES, EXPORT & PRINT ----------
+    window.downloadAllTemplates = function () {
+      if (typeof XLSX === 'undefined') { showInlineError('Pustaka Excel masih dimuat.'); return; }
+      const templates = [
+        { file: '1_Template_Penjualan_Bulanan.xlsx', rows: [{ 'Nama Obat': 'Paracetamol 500 mg Tab', 'Satuan': 'Tablet', 'Jumlah': 1800, 'Harga': 250 }] },
+        { file: '2_Template_Keluar_Masuk.xlsx', rows: [{ 'Nama Obat': 'Paracetamol 500 mg Tab', 'Barang Masuk': 500, 'Mutasi Depo Lain': 100 }] },
+        { file: '3_Template_Stok_Depo.xlsx', rows: [{ 'Nama Obat': 'Paracetamol 500 mg Tab', 'Satuan': 'Tablet', 'Stok Depo': 400 }] },
+        { file: '4_Template_Stok_Bulan_Lalu.xlsx', rows: [{ 'Nama Obat': 'Paracetamol 500 mg Tab', 'Stok Bulan Lalu': 900 }] },
+        { file: '5_Template_Stok_Gudang.xlsx', rows: [{ 'Nama Obat': 'Paracetamol 500 mg Tab', 'Stok Gudang': 5000 }] }
+      ];
+      templates.forEach((t) => {
+        const ws = XLSX.utils.json_to_sheet(t.rows);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Data');
+        XLSX.writeFile(wb, t.file);
+      });
+      showToast('5 file template Excel berhasil diunduh.', 'success');
+    };
+
+    window.exportPlanningExcel = function () {
+      if (typeof XLSX === 'undefined') { showInlineError('Pustaka Excel masih dimuat.'); return; }
+      const items = getComputedItems();
+      if (!items.length) { showToast('Belum ada data untuk diekspor.', 'error'); return; }
+      const m0 = state.salesMonths[0]?.label || 'Penjualan Bln 1';
+      const m1 = state.salesMonths[1]?.label || 'Penjualan Bln 2';
+      const m2 = state.salesMonths[2]?.label || 'Penjualan Bln 3';
+      const simPrefix = state.isSimulation ? 'DATA_SIMULASI_' : '';
+
+      const rows = items.map((it, idx) => ({
+        'No': idx + 1,
+        'Nama Obat': it.name,
+        'Satuan': it.satuan,
+        'ABC': it.abc,
+        'VEN': it.ven || '-',
+        [m0]: it.salesByMonth[0] || 0,
+        [m1]: it.salesByMonth[1] || 0,
+        [m2]: it.salesByMonth[2] || 0,
+        'Rata-rata/Bulan': Math.round(it.avgBulanan),
+        'Rata-rata/Hari': Number(it.avgHarian.toFixed(2)),
+        'Stok Bulan Lalu': it.stokBulanLalu,
+        'Stok Depo': it.stokDepo,
+        'Selisih': it.selisihBulanLalu,
+        'Status Depo': it.statusStok,
+        'Barang Masuk': it.barangMasuk,
+        'Mutasi Depo': it.keluarDepo,
+        'Stok Gudang': it.stokGudang,
+        'Saran Permintaan (A)': it.A,
+        'Harga Satuan': it.harga
+      }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Perencanaan Bulanan');
+      XLSX.writeFile(wb, `${simPrefix}FarmaPlan_Perencanaan_${new Date().toISOString().slice(0, 10)}.xlsx`);
+      showToast('Perencanaan bulanan berhasil diekspor.', 'success');
+    };
+
+    window.exportRequestExcel = function () {
+      if (typeof XLSX === 'undefined') { showInlineError('Pustaka Excel masih dimuat.'); return; }
+      const req = state.activeRequest;
+      const reqEntries = Object.entries(req.items || {});
+      if (!reqEntries.length) { showToast('Daftar permintaan masih kosong.', 'error'); return; }
+      const itemMap = Object.fromEntries(getComputedItems().map((i) => [i.key, i]));
+      const simPrefix = state.isSimulation ? 'DATA_SIMULASI_' : '';
+
+      const rows = reqEntries.map(([key, r], idx) => {
+        const it = itemMap[key] || { name: r.name || key, satuan: r.satuan || 'Unit', stokDepo: 0, stokGudang: 0, A: 0 };
+        return {
+          'No': idx + 1,
+          'Nama Obat': it.name,
+          'Satuan': it.satuan,
+          'Stok Depo': it.stokDepo,
+          'Stok Gudang': it.stokGudang,
+          'Saran Sistem (A)': it.A,
+          'Jumlah Diminta': r.qtyDiminta ?? it.A,
+          'Keterangan Item': r.catatan || ''
+        };
+      });
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Permintaan ke Gudang');
+      XLSX.writeFile(wb, `${simPrefix}FarmaPlan_Permintaan_Gudang_${req.docDate || new Date().toISOString().slice(0, 10)}.xlsx`);
+      showToast('Lembar permintaan ke gudang berhasil diekspor.', 'success');
+    };
+
+    window.printRequestSheet = function () {
+      const req = state.activeRequest;
+      const reqEntries = Object.entries(req.items || {});
+      if (!reqEntries.length) { showToast('Daftar permintaan masih kosong.', 'error'); return; }
+      const itemMap = Object.fromEntries(getComputedItems().map((i) => [i.key, i]));
+      const simHeader = state.isSimulation
+        ? `<div style="border:2px solid #9A5504; background:#FEF5E6; color:#9A5504; padding:6px 10px; font-weight:bold; font-size:12px; margin-bottom:12px;">[DATA SIMULASI] Dokumen ini menggunakan data contoh, bukan data stok resmi.</div>`
+        : '';
+
+      document.getElementById('print-area').innerHTML = `
+        <div style="text-align:center; margin-bottom:18px;">
+          ${simHeader}
+          <h2 style="font-size:16px; font-weight:600; margin:0;">LEMBAR PERMINTAAN OBAT KE GUDANG FARMASI</h2>
+          <p style="font-size:12px; margin:4px 0 0 0;">
+            Nomor: ${esc(req.docNumber || '-')} | Tanggal: ${esc(req.docDate || '-')} | Status: ${esc(req.overallStatus || 'Draft')}
+          </p>
+          <p style="font-size:11px; margin:4px 0 0 0; color:#4B6375;">
+            Petugas Pengadaan: ${esc(req.petugas || '-')} | Catatan Pengadaan: ${esc(req.catatanPengadaan || '-')} | Catatan Supervisi: ${esc(req.catatanSupervisi || '-')}
+          </p>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Nama Obat</th>
+              <th>Satuan</th>
+              <th>Stok Depo</th>
+              <th>Stok Gudang</th>
+              <th>Saran (A)</th>
+              <th>Jumlah Diminta</th>
+              <th>Keterangan</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${reqEntries.map(([key, r], i) => {
+              const it = itemMap[key] || { name: r.name || key, satuan: r.satuan || 'Unit', stokDepo: 0, stokGudang: 0, A: 0 };
+              return `
+                <tr>
+                  <td style="text-align:center;">${i + 1}</td>
+                  <td>${esc(it.name)}</td>
+                  <td style="text-align:center;">${esc(it.satuan)}</td>
+                  <td style="text-align:right;">${fmtNum(it.stokDepo)}</td>
+                  <td style="text-align:right;">${fmtNum(it.stokGudang)}</td>
+                  <td style="text-align:right;">${fmtNum(it.A)}</td>
+                  <td style="text-align:right; font-weight:bold;">${fmtNum(r.qtyDiminta ?? it.A)}</td>
+                  <td>${esc(r.catatan || '')}</td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+        <div style="display:flex; justify-content:space-between; margin-top:48px; padding:0 36px; font-size:12px;">
+          <div style="text-align:center; width:220px;">
+            <p>Diajukan oleh,</p>
+            <p style="font-weight:bold; margin-bottom:64px;">Bagian Pengadaan / Depo</p>
+            <p>( ${esc(req.petugas || '________________________')} )</p>
+          </div>
+          <div style="text-align:center; width:220px;">
+            <p>Disetujui oleh,</p>
+            <p style="font-weight:bold; margin-bottom:64px;">Supervisi / Kepala Depo</p>
+            <p>( ________________________ )</p>
+          </div>
+        </div>
+      `;
+      window.print();
+    };
+
+    // ---------- 12. NAVIGATION, ROLE & MODAL CLOSE ----------
+    window.switchTab = function (tab) {
+      state.activeTab = tab;
+      ['data', 'plan', 'req'].forEach((t) => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (t === tab) {
+          btn.setAttribute('aria-current', 'page');
+          btn.className = 'inline-flex items-center gap-2 px-4 min-h-[46px] text-sm font-medium border-b-2 border-[var(--primary-action)] text-[var(--primary-action)] whitespace-nowrap transition-colors';
+        } else {
+          btn.removeAttribute('aria-current');
+          btn.className = 'inline-flex items-center gap-2 px-4 min-h-[46px] text-sm font-medium border-b-2 border-transparent text-[var(--ink-secondary)] hover:text-[var(--ink)] whitespace-nowrap transition-colors';
+        }
+      });
+    };
+
+    window.setRole = function (role) {
+      state.role = role;
+      const btnP = document.getElementById('role-pengadaan-btn');
+      const btnS = document.getElementById('role-supervisi-btn');
+      const title = document.getElementById('role-banner-title');
+      const desc = document.getElementById('role-banner-desc');
+
+      if (role === 'pengadaan') {
+        btnP.setAttribute('aria-pressed', 'true');
+        btnS.setAttribute('aria-pressed', 'false');
+        btnP.className = 'inline-flex items-center gap-1.5 px-4 min-h-[38px] rounded-full text-xs font-medium transition-colors bg-[var(--primary-action)] text-white';
+        btnS.className = 'inline-flex items-center gap-1.5 px-4 min-h-[38px] rounded-full text-xs font-medium transition-colors text-[var(--ink-secondary)] hover:text-[var(--ink)]';
+        title.textContent = 'Mode Aktif: Bagian Pengadaan.';
+        desc.textContent = 'Unggah data penjualan bulanan dan stok, susun permintaan ke gudang, lalu ajukan ke Supervisi.';
+      } else {
+        btnS.setAttribute('aria-pressed', 'true');
+        btnP.setAttribute('aria-pressed', 'false');
+        btnS.className = 'inline-flex items-center gap-1.5 px-4 min-h-[38px] rounded-full text-xs font-medium transition-colors bg-[var(--safe-text)] text-white';
+        btnP.className = 'inline-flex items-center gap-1.5 px-4 min-h-[38px] rounded-full text-xs font-medium transition-colors text-[var(--ink-secondary)] hover:text-[var(--ink)]';
+        title.textContent = 'Mode Aktif: Supervisi.';
+        desc.textContent = 'Tinjau pengajuan permintaan ke gudang, beri catatan supervisi, dan setujui atau minta revisi.';
+      }
+      renderReqSection();
+    };
+
+    window.closeModal = function (id) {
+      document.getElementById(id).classList.add('hidden');
+      if (lastModalTrigger && typeof lastModalTrigger.focus === 'function') {
+        lastModalTrigger.focus();
+      }
+    };
+
+    window.renderPlanTable = () => renderPlanTable();
+
+    initApp();
+  </script>
 </body>
 </html>
