@@ -280,30 +280,17 @@
           </div>
         </div>
 
-        <!-- Right Controls: Cloud Sync Pill & Role Switcher -->
+        <!-- Right Controls: Clickable Storage & Cloud Pill -->
         <div class="flex flex-wrap items-center gap-2.5">
-          <div id="sync-indicator" role="status" aria-live="polite"
-            class="inline-flex items-center gap-2 px-3.5 min-h-[44px] rounded-full text-xs font-medium bg-[var(--surface-tint)] text-[var(--info-text)] border border-[var(--hairline)]">
+          <button id="sync-indicator" type="button" onclick="openStorageModal(this)"
+            class="btn-pill min-h-[42px] px-4 text-xs bg-[var(--surface-tint)] text-[var(--info-text)] border border-[var(--hairline)] hover:bg-[var(--primary-tint-hover)]">
             <span id="sync-dot" class="w-2 h-2 rounded-full bg-[var(--primary)] animate-pulse" aria-hidden="true"></span>
-            <span id="sync-text">Menghubungkan Cloud...</span>
-          </div>
-
-          <div class="inline-flex items-center p-1 rounded-full bg-[var(--surface-tint)] border border-[var(--hairline)]" role="group" aria-label="Pilih Peran Pengguna">
-            <button id="role-pengadaan-btn" type="button" onclick="setRole('pengadaan')" aria-pressed="true"
-              class="inline-flex items-center gap-1.5 px-4 min-h-[38px] rounded-full text-xs font-medium transition-colors bg-[var(--primary-action)] text-white">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
-              </svg>
-              Bagian Pengadaan
-            </button>
-            <button id="role-supervisi-btn" type="button" onclick="setRole('supervisi')" aria-pressed="false"
-              class="inline-flex items-center gap-1.5 px-4 min-h-[38px] rounded-full text-xs font-medium transition-colors text-[var(--ink-secondary)] hover:text-[var(--ink)]">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
-              </svg>
-              Supervisi
-            </button>
-          </div>
+            <span id="sync-text">Memuat Penyimpanan...</span>
+            <svg class="w-3.5 h-3.5 opacity-75" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </button>
         </div>
       </div>
 
@@ -332,7 +319,7 @@
           <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25z" />
           </svg>
-          Permintaan ke Gudang &amp; Supervisi
+          Permintaan ke Gudang
           <span id="badge-req-items" class="px-2 py-0.5 text-xs rounded-full bg-[var(--surface-tint)] text-[var(--info-text)] font-medium tabular-nums">0</span>
         </button>
       </nav>
@@ -353,27 +340,12 @@
     </div>
   </div>
 
-  <!-- ==================== LOADING & ERROR STATES ==================== -->
+  <!-- ==================== LOADING STATE (NON-BLOCKING) ==================== -->
   <div id="global-loading" class="no-print max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-10 min-h-[420px]">
     <div class="m-card p-10 text-center space-y-3">
       <div class="w-10 h-10 border-[3px] border-[var(--surface-tint)] border-t-[var(--primary-action)] rounded-full animate-spin mx-auto" aria-hidden="true"></div>
-      <p class="text-sm font-medium text-[var(--ink)]">Menghubungkan ke cloud dan menyinkronkan data FarmaPlan...</p>
-      <p class="text-xs text-[var(--ink-secondary)]">Mohon tunggu sebentar hingga data penjualan, stok, dan daftar permintaan selesai dimuat.</p>
-    </div>
-  </div>
-
-  <div id="global-error" role="alert" class="hidden no-print max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-10">
-    <div class="m-card p-6 border-[#F5C2C0] bg-[var(--crit-bg)] flex items-start gap-3.5">
-      <svg class="w-5 h-5 text-[var(--crit-text)] shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
-      </svg>
-      <div class="space-y-2.5">
-        <h2 class="text-sm font-semibold text-[var(--crit-text)]">Gagal Terhubung ke Cloud</h2>
-        <p id="global-error-msg" class="text-xs text-[var(--crit-text)]">Periksa koneksi internet Anda lalu muat ulang halaman.</p>
-        <button type="button" onclick="window.location.reload()" class="btn-pill btn-danger-tint text-xs">
-          Muat Ulang Halaman
-        </button>
-      </div>
+      <p class="text-sm font-medium text-[var(--ink)]">Menyiapkan ruang kerja FarmaPlan...</p>
+      <p class="text-xs text-[var(--ink-secondary)]">Memuat data penjualan, stok, dan daftar permintaan ke gudang.</p>
     </div>
   </div>
 
@@ -390,27 +362,6 @@
 
   <!-- ==================== MAIN WORKSPACE ==================== -->
   <main id="app-main" class="hidden no-print flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 space-y-8 min-h-[560px]">
-
-    <!-- Calm Role Context Strip -->
-    <div class="m-card-tint px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
-      <div class="flex items-center gap-2.5">
-        <span class="icon-badge-sm bg-white" aria-hidden="true">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
-          </svg>
-        </span>
-        <div>
-          <span id="role-banner-title" class="font-semibold text-[var(--ink)]">Mode Aktif: Bagian Pengadaan.</span>
-          <span id="role-banner-desc" class="text-[var(--ink-secondary)] ml-1">Unggah data penjualan bulanan dan stok, susun permintaan ke gudang, lalu ajukan ke Supervisi.</span>
-        </div>
-      </div>
-      <span class="inline-flex items-center gap-1.5 text-[var(--info-text)] font-medium">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z" />
-        </svg>
-        Sinkronisasi real-time aktif
-      </span>
-    </div>
 
     <!-- =========================================================
          TAB 1: PUSAT DATA
@@ -638,7 +589,7 @@
     </section>
 
     <!-- =========================================================
-         TAB 3: PERMINTAAN KE GUDANG & SUPERVISI
+         TAB 3: PERMINTAAN KE GUDANG (TERPADU)
          ========================================================= -->
     <section id="tab-req" class="hidden space-y-6" aria-labelledby="heading-tab-req">
       <!-- Header & Export/Print Actions -->
@@ -650,9 +601,9 @@
             </svg>
           </span>
           <div>
-            <p class="eyebrow">Permintaan ke Gudang dan Supervisi</p>
+            <p class="eyebrow">Permintaan ke Gudang</p>
             <h2 id="heading-tab-req" class="text-2xl font-medium tracking-tight text-[var(--ink)] mt-1">Keranjang Permintaan Obat</h2>
-            <p class="text-sm text-[var(--ink-secondary)] mt-1">Sesuaikan jumlah diminta, ajukan ke Supervisi, ekspor ke Excel, atau cetak lembar resmi bertanda tangan.</p>
+            <p class="text-sm text-[var(--ink-secondary)] mt-1">Kelola jumlah permintaan, catatan, dan status dokumen dalam satu tempat. Siap ekspor Excel atau cetak lembar resmi bertanda tangan.</p>
           </div>
         </div>
 
@@ -675,7 +626,7 @@
         </div>
       </div>
 
-      <!-- Metadata Form Card -->
+      <!-- Unified Metadata Form Card -->
       <div class="m-card p-6 space-y-4">
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
           <div>
@@ -691,30 +642,36 @@
             <input id="req-petugas" type="text" onchange="saveReqMeta()" placeholder="Nama petugas depo..." class="m-input w-full" />
           </div>
           <div>
-            <span class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">Status Dokumen</span>
-            <div id="req-overall-status" class="min-h-[44px] flex items-center justify-between gap-2"></div>
+            <label for="req-status-select" class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">Status Dokumen</label>
+            <select id="req-status-select" onchange="saveReqMeta()" class="m-input w-full text-xs font-medium">
+              <option value="Draft">Draft</option>
+              <option value="Disetujui">Disetujui</option>
+              <option value="Dikirim ke Gudang">Dikirim ke Gudang</option>
+            </select>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label for="req-note-pengadaan" class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">Catatan Pengadaan</label>
-            <input id="req-note-pengadaan" type="text" onchange="saveReqMeta()" placeholder="Tambahkan keterangan umum untuk gudang atau supervisi..." class="m-input w-full" />
-          </div>
-          <div>
-            <label for="req-note-supervisi" class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">Catatan Supervisi</label>
-            <input id="req-note-supervisi" type="text" onchange="saveReqMeta()" placeholder="Diisi oleh Supervisi saat meninjau pengajuan..." class="m-input w-full" />
-          </div>
+        <div>
+          <label for="req-note-combined" class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">Catatan Permintaan &amp; Supervisi</label>
+          <input id="req-note-combined" type="text" onchange="saveReqMeta()" placeholder="Tambahkan catatan pengadaan, arahan supervisi, atau instruksi untuk gudang..." class="m-input w-full" />
         </div>
       </div>
 
       <!-- Summary Cards -->
       <div id="req-summary-strip" class="grid grid-cols-1 sm:grid-cols-3 gap-4 min-h-[92px]"></div>
 
-      <!-- Role Workflow Action Bar -->
+      <!-- Unified Save to History Bar -->
       <div class="m-card-tint px-5 py-4 flex flex-wrap items-center justify-between gap-3">
-        <div id="req-workflow-hint" class="text-xs text-[var(--ink)]"></div>
-        <div id="req-workflow-buttons" class="flex flex-wrap items-center gap-2.5"></div>
+        <div class="text-xs text-[var(--ink)]">
+          <span class="font-semibold">Simpan Dokumen:</span> Simpan daftar permintaan saat ini ke dalam riwayat agar mudah dibuka kembali atau dicetak kapan saja.
+          <span id="req-last-updated" class="text-[var(--ink-secondary)] ml-1"></span>
+        </div>
+        <button id="btn-save-req-history" type="button" onclick="saveRequestToHistory()" class="btn-pill btn-primary text-xs">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+          </svg>
+          Simpan ke Riwayat Permintaan
+        </button>
       </div>
 
       <!-- Requisition Cart Table -->
@@ -730,7 +687,7 @@
           </span>
           <div>
             <p class="eyebrow">Riwayat Permintaan Tersimpan</p>
-            <h3 class="text-base font-medium text-[var(--ink)]">Daftar Pengajuan ke Gudang</h3>
+            <h3 class="text-base font-medium text-[var(--ink)]">Daftar Permintaan ke Gudang</h3>
           </div>
         </div>
         <div id="req-history-list" class="space-y-2.5"></div>
@@ -742,67 +699,113 @@
   <footer class="no-print border-t border-[var(--hairline)] bg-white mt-auto">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--ink-secondary)]">
       <span>FarmaPlan: Perencanaan Bulanan dan Permintaan ke Gudang Farmasi</span>
-      <span>Tersinkronisasi otomatis untuk Bagian Pengadaan dan Supervisi.</span>
+      <span>Mendukung Mode Lokal (Browser) dan Sinkronisasi Cloud (Firebase).</span>
     </div>
   </footer>
 
   <!-- ==================== PRINT AREA ==================== -->
   <div id="print-area" class="print-only p-6"></div>
 
-  <!-- ==================== MODAL: COLUMN MAPPING & ROLLING FIFO PREVIEW ==================== -->
+  <!-- ==================== MODAL: COLUMN MAPPING ==================== -->
   <div id="modal-mapping" role="dialog" aria-modal="true" aria-labelledby="mapping-title"
     class="hidden no-print fixed inset-0 z-50 bg-[#122634]/45 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-[var(--hairline)] max-w-lg w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto" style="box-shadow: var(--shadow-modal);">
       <div class="flex items-start justify-between gap-3">
         <div>
-          <p class="eyebrow">Pratinjau Unggahan</p>
-          <h3 id="mapping-title" class="text-base font-semibold text-[var(--ink)] mt-0.5">Pemetaan Kolom Excel</h3>
-          <p id="mapping-subtitle" class="text-xs text-[var(--ink-secondary)] mt-0.5">Periksa kecocokan kolom sebelum menyimpan ke cloud.</p>
+          <p class="eyebrow">Konfirmasi Kolom Excel</p>
+          <h3 id="mapping-title" class="text-base font-semibold text-[var(--ink)] mt-0.5">Pemetaan Kolom</h3>
+          <p id="mapping-subtitle" class="text-xs text-[var(--ink-secondary)] mt-0.5"></p>
         </div>
         <button type="button" onclick="closeModal('modal-mapping')" aria-label="Tutup jendela pemetaan kolom"
-          class="w-10 h-10 rounded-full text-[var(--ink-secondary)] hover:bg-[var(--surface-tint)] flex items-center justify-center text-xl leading-none">&times;</button>
+          class="w-10 h-10 rounded-full text-[var(--ink-secondary)] hover:bg-[var(--surface-tint)] flex items-center justify-center text-xl leading-none shrink-0">&times;</button>
       </div>
-
-      <!-- Rolling FIFO Preview Box -->
-      <div id="mapping-fifo-note" class="hidden rounded-2xl bg-[var(--warn-bg)] border border-[#F2D5A5] p-4 text-xs text-[var(--warn-text)] space-y-1.5"></div>
-
-      <!-- Column Mapping Fields -->
+      <div id="mapping-fifo-note" class="hidden rounded-2xl bg-[var(--warn-bg)] border border-[#F2D5A5] p-3.5 text-xs text-[var(--warn-text)] space-y-1"></div>
       <div id="mapping-fields" class="space-y-3"></div>
-
-      <!-- Row 1 Sample Preview -->
-      <div id="mapping-preview" class="rounded-xl bg-[var(--surface-tint)] border border-[var(--hairline)] p-3 text-xs text-[var(--ink-secondary)] break-words"></div>
-
+      <div id="mapping-preview" class="rounded-xl bg-[var(--surface-tint)] border border-[var(--hairline)] p-3 text-[11px] text-[var(--ink-secondary)] break-words"></div>
       <div class="flex justify-end gap-2.5 pt-2">
         <button type="button" onclick="closeModal('modal-mapping')" class="btn-pill btn-tint text-xs">Batal</button>
-        <button type="button" onclick="confirmMappingAndSave()" class="btn-pill btn-primary text-xs">Simpan Data ke Cloud</button>
+        <button type="button" onclick="confirmMappingAndSave()" class="btn-pill btn-primary text-xs">Simpan Data</button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== MODAL: 2-STEP DELETE CONFIRMATION ==================== -->
+  <!-- ==================== MODAL: 2-STEP DELETE CONFIRM ==================== -->
   <div id="modal-delete" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title"
     class="hidden no-print fixed inset-0 z-50 bg-[#122634]/45 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl border border-[#F5C2C0] max-w-md w-full p-6 space-y-4" style="box-shadow: var(--shadow-modal);">
+    <div class="bg-white rounded-2xl border border-[var(--hairline)] max-w-md w-full p-6 space-y-4" style="box-shadow: var(--shadow-modal);">
       <div class="flex items-start justify-between gap-3">
         <div>
           <p class="eyebrow text-[var(--crit-text)]">Konfirmasi Hapus</p>
           <h3 id="delete-modal-title" class="text-base font-semibold text-[var(--ink)] mt-0.5">Hapus Data?</h3>
-          <p id="delete-modal-desc" class="text-xs text-[var(--ink-secondary)] mt-1"></p>
         </div>
-        <button type="button" onclick="closeModal('modal-delete')" aria-label="Tutup jendela konfirmasi hapus"
+        <button type="button" onclick="closeModal('modal-delete')" aria-label="Tutup konfirmasi hapus"
           class="w-10 h-10 rounded-full text-[var(--ink-secondary)] hover:bg-[var(--surface-tint)] flex items-center justify-center text-xl leading-none shrink-0">&times;</button>
       </div>
+      <p id="delete-modal-desc" class="text-xs text-[var(--ink-secondary)]"></p>
       <div>
-        <label for="delete-confirm-input" class="block text-xs font-medium text-[var(--ink)] mb-1.5">
-          Ketik <strong class="text-[var(--crit-text)]">HAPUS</strong> untuk melanjutkan:
-        </label>
+        <label for="delete-confirm-input" class="block text-xs font-medium text-[var(--ink)] mb-1.5">Ketik <strong>HAPUS</strong> untuk melanjutkan</label>
         <input id="delete-confirm-input" type="text" oninput="checkDeleteConfirmInput()" placeholder="HAPUS" class="m-input w-full" />
       </div>
-      <div class="flex justify-end gap-2.5">
+      <div class="flex justify-end gap-2.5 pt-1">
         <button type="button" onclick="closeModal('modal-delete')" class="btn-pill btn-tint text-xs">Batal</button>
-        <button id="btn-confirm-delete" type="button" disabled onclick="executeDeleteTarget()" class="btn-pill bg-[var(--crit-text)] hover:bg-[#911B12] text-white text-xs">
-          Hapus Permanen
-        </button>
+        <button id="btn-confirm-delete" type="button" disabled onclick="executeDeleteTarget()" class="btn-pill btn-danger-tint text-xs font-semibold">Hapus Permanen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: STORAGE, CLOUD & BACKUP ==================== -->
+  <div id="modal-storage" role="dialog" aria-modal="true" aria-labelledby="storage-modal-title"
+    class="hidden no-print fixed inset-0 z-50 bg-[#122634]/45 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-[var(--hairline)] max-w-lg w-full p-6 space-y-5 max-h-[90vh] overflow-y-auto" style="box-shadow: var(--shadow-modal);">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <p class="eyebrow">Penyimpanan Hibrida</p>
+          <h3 id="storage-modal-title" class="text-base font-semibold text-[var(--ink)] mt-0.5">Pengaturan Penyimpanan &amp; Cloud (Firebase)</h3>
+          <p class="text-xs text-[var(--ink-secondary)] mt-0.5">Gunakan Mode Lokal langsung di browser, atau hubungkan Firebase untuk sinkronisasi antar perangkat.</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-storage')" aria-label="Tutup jendela pengaturan penyimpanan"
+          class="w-10 h-10 rounded-full text-[var(--ink-secondary)] hover:bg-[var(--surface-tint)] flex items-center justify-center text-xl leading-none shrink-0">&times;</button>
+      </div>
+
+      <!-- Current Mode Info -->
+      <div id="storage-mode-box" class="rounded-2xl bg-[var(--surface-tint)] border border-[var(--hairline)] p-4 text-xs space-y-1"></div>
+
+      <!-- Backup & Restore JSON -->
+      <div class="space-y-2.5">
+        <p class="eyebrow">Backup &amp; Pindah Perangkat (.json)</p>
+        <div class="flex flex-wrap gap-2.5">
+          <button type="button" onclick="exportBackupJson()" class="btn-pill btn-tint text-xs flex-1">
+            <svg class="w-4 h-4 text-[var(--primary)]" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+            </svg>
+            Ekspor Backup (.json)
+          </button>
+          <label for="input-import-json" role="button" tabindex="0"
+            onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();document.getElementById('input-import-json').click();}"
+            class="btn-pill btn-tint text-xs flex-1">
+            <svg class="w-4 h-4 text-[var(--primary)]" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+            </svg>
+            Impor Backup (.json)
+            <input id="input-import-json" type="file" accept=".json" class="sr-only" onchange="importBackupJson(event)" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Firebase JSON Config Form -->
+      <div class="space-y-2.5 pt-3 border-t border-[var(--hairline)]">
+        <label for="firebase-config-textarea" class="block eyebrow">Konfigurasi Firebase (JSON)</label>
+        <p class="text-xs text-[var(--ink-secondary)]">Tempel objek JSON dari Firebase Console (berisi <code class="text-[var(--ink)]">apiKey</code>, <code class="text-[var(--ink)]">authDomain</code>, <code class="text-[var(--ink)]">projectId</code>, dll).</p>
+        <textarea id="firebase-config-textarea" rows="5" placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "...", "appId": "..."}'
+          class="m-input w-full py-2.5 font-mono text-xs min-h-[110px]"></textarea>
+        <div class="flex flex-wrap justify-end gap-2.5 pt-1">
+          <button id="btn-disconnect-cloud" type="button" onclick="disconnectCloudConfig()" class="hidden btn-pill btn-danger-tint text-xs">
+            Putuskan Cloud (Mode Lokal)
+          </button>
+          <button type="button" onclick="saveCloudConfigAndConnect()" class="btn-pill btn-primary text-xs">
+            Simpan &amp; Hubungkan Cloud
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -812,24 +815,22 @@
 
   <!-- ==================== FIREBASE & APPLICATION SCRIPT ==================== -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
       getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    // ---------- 1. FIREBASE SETUP ----------
+    // ---------- 1. HYBRID STORAGE SETUP (CLOUD + LOCAL FALLBACK) ----------
+    const LOCAL_DATA_KEY = 'farmaplan_local_workspace_v1';
+    const LOCAL_FB_CONFIG_KEY = 'farmaplan_firebase_config';
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'farmaplan-mercury-ocean';
-    let firebaseConfig = null;
-    try {
-      firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
-    } catch (e) {
-      console.error('Parse firebaseConfig error:', e);
-    }
 
+    let storageMode = 'local'; // 'cloud' | 'local'
     let db = null;
     let auth = null;
     let currentUser = null;
+    let unsubscribeSnapshot = null;
     let lastModalTrigger = null;
     let pendingDeleteTarget = null;
 
@@ -837,14 +838,69 @@
     const getColRef = () => collection(db, 'artifacts', appId, 'public', 'data', 'farmaplan_workspace');
     const getDocRef = (docId) => doc(db, 'artifacts', appId, 'public', 'data', 'farmaplan_workspace', docId);
 
+    function getSavedFirebaseConfig() {
+      // 1. Check preview environment __firebase_config
+      try {
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          return typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+        }
+      } catch (e) { console.warn('Env firebase config parse warning:', e); }
+      // 2. Check user-saved localStorage config
+      try {
+        const raw = localStorage.getItem(LOCAL_FB_CONFIG_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) { console.warn('Local firebase config parse warning:', e); }
+      return null;
+    }
+
+    // Local Storage helpers (stores exact same docId map as Firestore)
+    function readLocalDocs() {
+      try {
+        const raw = localStorage.getItem(LOCAL_DATA_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function writeLocalDocs(docsMap) {
+      try {
+        localStorage.setItem(LOCAL_DATA_KEY, JSON.stringify(docsMap));
+      } catch (e) {
+        showInlineError('Penyimpanan lokal browser penuh. Ekspor backup (.json) atau hubungkan ke Cloud.');
+      }
+    }
+
+    // Unified Storage Abstraction (works identically in Cloud or Local mode)
+    async function saveDoc(docId, data) {
+      if (storageMode === 'cloud' && db && currentUser) {
+        await setDoc(getDocRef(docId), data);
+      } else {
+        const docs = readLocalDocs();
+        docs[docId] = data;
+        writeLocalDocs(docs);
+        applyDocsToState(docs);
+      }
+    }
+
+    async function removeDoc(docId) {
+      if (storageMode === 'cloud' && db && currentUser) {
+        await deleteDoc(getDocRef(docId));
+      } else {
+        const docs = readLocalDocs();
+        delete docs[docId];
+        writeLocalDocs(docs);
+        applyDocsToState(docs);
+      }
+    }
+
     // ---------- 2. APPLICATION STATE ----------
     const defaultReq = () => ({
       id: 'req_' + Date.now(),
       docNumber: `PGD/${new Date().getFullYear()}/${String(new Date().getMonth() + 1).padStart(2, '0')}/001`,
       docDate: new Date().toISOString().slice(0, 10),
       petugas: '',
-      catatanPengadaan: '',
-      catatanSupervisi: '',
+      catatan: '',
       overallStatus: 'Draft',
       updatedAt: '',
       items: {}
@@ -852,7 +908,6 @@
 
     const state = {
       activeTab: 'data',
-      role: 'pengadaan',
       isSimulation: false,
       salesMonths: [],
       mutasi: null,
@@ -976,24 +1031,24 @@
       if (!dot || !text) return;
 
       dot.className = 'w-2 h-2 rounded-full';
-      box.className = 'inline-flex items-center gap-2 px-3.5 min-h-[44px] rounded-full text-xs font-medium border';
+      box.className = 'btn-pill min-h-[42px] px-4 text-xs border';
 
-      if (status === 'saved') {
+      if (status === 'cloud') {
         dot.classList.add('bg-[var(--safe-text)]');
-        box.classList.add('bg-[var(--surface-tint)]', 'text-[var(--info-text)]', 'border-[var(--hairline)]');
-        text.textContent = customText || 'Tersimpan di Cloud';
+        box.classList.add('bg-[var(--safe-bg)]', 'text-[var(--safe-text)]', 'border-[#BCE3D2]', 'hover:bg-[#D5F0E3]');
+        text.textContent = customText || 'Cloud Aktif';
+      } else if (status === 'local') {
+        dot.classList.add('bg-[var(--primary)]');
+        box.classList.add('bg-[var(--surface-tint)]', 'text-[var(--info-text)]', 'border-[var(--hairline)]', 'hover:bg-[var(--primary-tint-hover)]');
+        text.textContent = customText || 'Mode Lokal (Atur Cloud)';
       } else if (status === 'saving') {
         dot.classList.add('bg-[var(--warn-text)]', 'animate-pulse');
         box.classList.add('bg-[var(--warn-bg)]', 'text-[var(--warn-text)]', 'border-[#F2D5A5]');
         text.textContent = customText || 'Menyimpan...';
-      } else if (status === 'error') {
-        dot.classList.add('bg-[var(--crit-text)]');
-        box.classList.add('bg-[var(--crit-bg)]', 'text-[var(--crit-text)]', 'border-[#F5C2C0]');
-        text.textContent = customText || 'Gagal Sinkronisasi';
       } else {
         dot.classList.add('bg-[var(--primary)]', 'animate-pulse');
         box.classList.add('bg-[var(--surface-tint)]', 'text-[var(--info-text)]', 'border-[var(--hairline)]');
-        text.textContent = customText || 'Menghubungkan Cloud...';
+        text.textContent = customText || 'Menghubungkan...';
       }
     }
 
@@ -1020,23 +1075,74 @@
       if (e.key === 'Escape') {
         if (!document.getElementById('modal-mapping').classList.contains('hidden')) closeModal('modal-mapping');
         if (!document.getElementById('modal-delete').classList.contains('hidden')) closeModal('modal-delete');
+        if (!document.getElementById('modal-storage').classList.contains('hidden')) closeModal('modal-storage');
       }
     });
 
-    // ---------- 5. INIT AUTH & FIRESTORE LISTENER (RULE 3) ----------
+    // ---------- 5. APPLY DOCS TO STATE & HYBRID INIT ----------
+    function applyDocsToState(docs) {
+      const months = [];
+      for (let i = 0; i < 3; i++) {
+        if (docs[`sales_m${i}`] && docs[`sales_m${i}`].label) {
+          months.push(docs[`sales_m${i}`]);
+        }
+      }
+      state.salesMonths = months;
+      state.mutasi = docs.mutasi || null;
+      state.stok_depo = docs.stok_depo || null;
+      state.stok_lalu = docs.stok_lalu || null;
+      state.stok_gudang = docs.stok_gudang || null;
+
+      state.settings = {
+        periodeHari: docs.settings?.periodeHari ?? 30,
+        bufferPct: docs.settings?.bufferPct ?? 25,
+        leadTime: docs.settings?.leadTime ?? 1,
+        includeMutasi: !!docs.settings?.includeMutasi,
+        isSimulation: !!docs.settings?.isSimulation
+      };
+      state.isSimulation = !!state.settings.isSimulation;
+      state.venMap = docs.ven_map?.map || {};
+
+      if (docs.requests) {
+        const rawActive = docs.requests.active || {};
+        state.activeRequest = {
+          ...defaultReq(),
+          ...rawActive,
+          catatan: rawActive.catatan ?? rawActive.catatanPengadaan ?? ''
+        };
+        state.requestHistory = Array.isArray(docs.requests.history) ? docs.requests.history : [];
+      } else {
+        state.activeRequest = defaultReq();
+        state.requestHistory = [];
+      }
+
+      document.getElementById('global-loading').classList.add('hidden');
+      document.getElementById('app-main').classList.remove('hidden');
+      document.getElementById('simulation-banner').classList.toggle('hidden', !state.isSimulation);
+
+      syncParameterInputs();
+      renderAll();
+    }
+
+    function startLocalMode(noticeMsg) {
+      storageMode = 'local';
+      setSyncStatus('local');
+      applyDocsToState(readLocalDocs());
+      if (noticeMsg) showToast(noticeMsg, 'info');
+    }
+
     async function initApp() {
       document.getElementById('sales-month-label').value = getDefaultMonthLabel();
+      const fbConfig = getSavedFirebaseConfig();
 
-      if (!firebaseConfig) {
-        document.getElementById('global-loading').classList.add('hidden');
-        document.getElementById('global-error').classList.remove('hidden');
-        document.getElementById('global-error-msg').textContent = 'Konfigurasi Firebase tidak tersedia pada lingkungan ini.';
-        setSyncStatus('error', 'Konfigurasi Tidak Ada');
+      if (!fbConfig || !fbConfig.apiKey || !fbConfig.projectId) {
+        startLocalMode();
         return;
       }
 
       try {
-        const app = initializeApp(firebaseConfig);
+        setSyncStatus('connecting', 'Menghubungkan Cloud...');
+        const app = getApps().length ? getApps()[0] : initializeApp(fbConfig);
         db = getFirestore(app);
         auth = getAuth(app);
 
@@ -1048,61 +1154,22 @@
         currentUser = auth.currentUser;
         if (!currentUser) throw new Error('Autentikasi cloud gagal.');
 
+        storageMode = 'cloud';
+        if (unsubscribeSnapshot) unsubscribeSnapshot();
+
         // RULE 2: Simple collection query, sort/filter in memory
-        onSnapshot(getColRef(), (snapshot) => {
+        unsubscribeSnapshot = onSnapshot(getColRef(), (snapshot) => {
           const docs = {};
           snapshot.forEach((d) => { docs[d.id] = d.data(); });
-
-          const months = [];
-          for (let i = 0; i < 3; i++) {
-            if (docs[`sales_m${i}`] && docs[`sales_m${i}`].label) {
-              months.push(docs[`sales_m${i}`]);
-            }
-          }
-          state.salesMonths = months;
-          state.mutasi = docs.mutasi || null;
-          state.stok_depo = docs.stok_depo || null;
-          state.stok_lalu = docs.stok_lalu || null;
-          state.stok_gudang = docs.stok_gudang || null;
-
-          state.settings = {
-            periodeHari: docs.settings?.periodeHari ?? 30,
-            bufferPct: docs.settings?.bufferPct ?? 25,
-            leadTime: docs.settings?.leadTime ?? 1,
-            includeMutasi: !!docs.settings?.includeMutasi,
-            isSimulation: !!docs.settings?.isSimulation
-          };
-          state.isSimulation = !!state.settings.isSimulation;
-          state.venMap = docs.ven_map?.map || {};
-
-          if (docs.requests) {
-            state.activeRequest = docs.requests.active ? { ...defaultReq(), ...docs.requests.active } : defaultReq();
-            state.requestHistory = Array.isArray(docs.requests.history) ? docs.requests.history : [];
-          } else {
-            state.activeRequest = defaultReq();
-            state.requestHistory = [];
-          }
-
-          document.getElementById('global-loading').classList.add('hidden');
-          document.getElementById('app-main').classList.remove('hidden');
-          document.getElementById('simulation-banner').classList.toggle('hidden', !state.isSimulation);
-          setSyncStatus('saved');
-
-          syncParameterInputs();
-          renderAll();
+          setSyncStatus('cloud');
+          applyDocsToState(docs);
         }, (err) => {
-          console.error('Firestore listener error:', err);
-          document.getElementById('global-loading').classList.add('hidden');
-          document.getElementById('global-error').classList.remove('hidden');
-          document.getElementById('global-error-msg').textContent = 'Gagal membaca data cloud: ' + err.message;
-          setSyncStatus('error');
+          console.warn('Firestore listener fallback to local:', err);
+          startLocalMode('Koneksi cloud terganggu. Beralih ke Mode Lokal.');
         });
       } catch (err) {
-        console.error('Init error:', err);
-        document.getElementById('global-loading').classList.add('hidden');
-        document.getElementById('global-error').classList.remove('hidden');
-        document.getElementById('global-error-msg').textContent = err.message;
-        setSyncStatus('error');
+        console.warn('Firebase init fallback to local:', err);
+        startLocalMode('Cloud belum terhubung. Aplikasi berjalan di Mode Lokal.');
       }
     }
 
@@ -1565,32 +1632,23 @@
       const itemMap = Object.fromEntries(allItems.map((i) => [i.key, i]));
       const req = state.activeRequest;
       const reqEntries = Object.entries(req.items || {});
-      const isPengadaan = state.role === 'pengadaan';
-      const isSupervisi = state.role === 'supervisi';
 
       document.getElementById('req-doc-number').value = req.docNumber || '';
       document.getElementById('req-doc-date').value = req.docDate || new Date().toISOString().slice(0, 10);
       document.getElementById('req-petugas').value = req.petugas || '';
-      document.getElementById('req-note-pengadaan').value = req.catatanPengadaan || '';
-      document.getElementById('req-note-supervisi').value = req.catatanSupervisi || '';
-
-      document.getElementById('req-petugas').disabled = !isPengadaan;
-      document.getElementById('req-note-pengadaan').disabled = !isPengadaan;
-      document.getElementById('req-note-supervisi').disabled = !isSupervisi;
+      document.getElementById('req-status-select').value = ['Draft', 'Disetujui', 'Dikirim ke Gudang'].includes(req.overallStatus) ? req.overallStatus : 'Draft';
+      document.getElementById('req-note-combined').value = req.catatan || '';
+      document.getElementById('req-last-updated').textContent = req.updatedAt ? `(Terakhir disimpan: ${req.updatedAt})` : '';
+      document.getElementById('btn-save-req-history').disabled = reqEntries.length === 0;
 
       const statusBadge = (st) => {
         const map = {
           'Draft': 'bg-[var(--surface-tint)] text-[var(--ink-secondary)]',
-          'Menunggu Supervisi': 'bg-[var(--warn-bg)] text-[var(--warn-text)]',
           'Disetujui': 'bg-[var(--safe-bg)] text-[var(--safe-text)]',
-          'Perlu Revisi': 'bg-[var(--crit-bg)] text-[var(--crit-text)]'
+          'Dikirim ke Gudang': 'bg-[var(--info-bg)] text-[var(--info-text)]'
         };
         return `<span class="px-3 py-1 rounded-full text-xs font-medium ${map[st] || map['Draft']}">${esc(st || 'Draft')}</span>`;
       };
-      document.getElementById('req-overall-status').innerHTML = `
-        ${statusBadge(req.overallStatus)}
-        <span class="text-[11px] text-[var(--ink-secondary)]">${req.updatedAt ? esc(req.updatedAt) : ''}</span>
-      `;
 
       let totalEst = 0;
       let overGudangCount = 0;
@@ -1632,27 +1690,6 @@
           </span>
         </div>
       `;
-
-      const hintEl = document.getElementById('req-workflow-hint');
-      const btnEl = document.getElementById('req-workflow-buttons');
-      if (isPengadaan) {
-        hintEl.innerHTML = '<span class="font-semibold">Bagian Pengadaan:</span> Sesuaikan Jumlah Diminta dan catatan tiap item, lalu ajukan ke Supervisi.';
-        btnEl.innerHTML = `
-          <button type="button" onclick="submitRequestWorkflow('Menunggu Supervisi')" ${reqEntries.length === 0 ? 'disabled' : ''} class="btn-pill btn-primary text-xs">
-            Simpan Permintaan ke Gudang dan Ajukan Supervisi
-          </button>
-        `;
-      } else {
-        hintEl.innerHTML = '<span class="font-semibold">Supervisi:</span> Tinjau daftar permintaan, tambahkan Catatan Supervisi, lalu setujui atau minta revisi.';
-        btnEl.innerHTML = `
-          <button type="button" onclick="submitRequestWorkflow('Perlu Revisi')" ${reqEntries.length === 0 ? 'disabled' : ''} class="btn-pill btn-danger-tint text-xs">
-            Minta Revisi
-          </button>
-          <button type="button" onclick="submitRequestWorkflow('Disetujui')" ${reqEntries.length === 0 ? 'disabled' : ''} class="btn-pill btn-safe text-xs">
-            Setujui Permintaan
-          </button>
-        `;
-      }
 
       const wrapper = document.getElementById('req-table-wrapper');
       if (reqEntries.length === 0) {
@@ -1720,7 +1757,7 @@
       // Render History List
       const histEl = document.getElementById('req-history-list');
       if (!state.requestHistory.length) {
-        histEl.innerHTML = `<p class="text-xs text-[var(--ink-secondary)]">Belum ada riwayat permintaan yang disimpan ke cloud.</p>`;
+        histEl.innerHTML = `<p class="text-xs text-[var(--ink-secondary)]">Belum ada riwayat permintaan yang disimpan.</p>`;
       } else {
         histEl.innerHTML = state.requestHistory.map((h) => `
           <div class="rounded-xl border border-[var(--hairline)] bg-[var(--canvas)] px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
@@ -1734,7 +1771,7 @@
               </p>
             </div>
             <button type="button" onclick="loadHistoryRequest('${esc(h.id)}')" class="btn-pill btn-tint min-h-[38px] px-4 text-xs">
-              Buka &amp; Tinjau
+              Buka Dokumen
             </button>
           </div>
         `).join('');
@@ -1769,15 +1806,15 @@
           const ws = wb.Sheets[wb.SheetNames[0]];
           const rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
           if (!rows.length) {
-            setSyncStatus('saved');
+            setSyncStatus(storageMode);
             showInlineError('File Excel/CSV kosong. Pastikan baris pertama berisi nama kolom.');
             return;
           }
-          setSyncStatus('saved');
+          setSyncStatus(storageMode);
           callback(Object.keys(rows[0]), rows);
         } catch (err) {
           console.error(err);
-          setSyncStatus('error', 'Gagal Membaca File');
+          setSyncStatus(storageMode);
           showInlineError('File gagal dibaca. Pastikan formatnya .xlsx, .xls, atau .csv yang valid.');
         }
       };
@@ -1849,7 +1886,7 @@
     }
 
     window.confirmMappingAndSave = async function () {
-      if (!currentUser || !state.pendingUpload) return;
+      if (!state.pendingUpload) return;
       const p = state.pendingUpload;
       const fields = p.type === 'sales' ? SALES_FIELDS : OTHER_SLOTS.find((s) => s.key === p.slotKey).fields;
 
@@ -1864,7 +1901,7 @@
       }
 
       closeModal('modal-mapping');
-      setSyncStatus('saving', 'Menyimpan ke Cloud...');
+      setSyncStatus('saving', 'Menyimpan Data...');
 
       try {
         const nowStr = new Date().toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
@@ -1920,7 +1957,7 @@
             }
           }
 
-          await setDoc(getDocRef(p.slotKey), {
+          await saveDoc(p.slotKey, {
             fileName: p.fileName,
             uploadedAt: nowStr,
             itemCount: Object.keys(items).length,
@@ -1930,70 +1967,67 @@
         }
 
         if (state.isSimulation) {
-          await setDoc(getDocRef('settings'), { ...state.settings, isSimulation: false });
+          await saveDoc('settings', { ...state.settings, isSimulation: false });
         }
-        setSyncStatus('saved');
+        setSyncStatus(storageMode);
       } catch (err) {
         console.error(err);
-        setSyncStatus('error');
-        showInlineError('Gagal menyimpan data ke cloud: ' + err.message);
+        setSyncStatus(storageMode);
+        showInlineError('Gagal menyimpan data: ' + err.message);
       }
     };
 
     async function persistSalesMonths(monthsArray) {
       for (let i = 0; i < 3; i++) {
-        if (monthsArray[i]) await setDoc(getDocRef(`sales_m${i}`), monthsArray[i]);
-        else await deleteDoc(getDocRef(`sales_m${i}`));
+        if (monthsArray[i]) await saveDoc(`sales_m${i}`, monthsArray[i]);
+        else await removeDoc(`sales_m${i}`);
       }
     }
 
     // ---------- 9. SETTINGS, VEN & REQUISITION ACTIONS ----------
     window.saveSettingsToCloud = async function () {
-      if (!currentUser) return;
       setSyncStatus('saving');
       try {
-        await setDoc(getDocRef('settings'), {
+        await saveDoc('settings', {
           periodeHari: Math.max(1, Number(document.getElementById('param-periode').value) || 30),
           bufferPct: Math.max(0, Number(document.getElementById('param-buffer').value) || 0),
           leadTime: Math.max(0, Number(document.getElementById('param-leadtime').value) || 0),
           includeMutasi: !!document.getElementById('param-mutasi').checked,
           isSimulation: !!state.isSimulation
         });
-        setSyncStatus('saved');
+        setSyncStatus(storageMode);
         showToast('Pengaturan perencanaan tersimpan.', 'success');
       } catch (err) {
-        setSyncStatus('error');
+        setSyncStatus(storageMode);
         showInlineError('Gagal menyimpan pengaturan.');
       }
     };
 
     window.updateVen = async function (key, val) {
-      if (!currentUser) return;
       setSyncStatus('saving');
       try {
         const nextMap = { ...state.venMap, [key]: val };
         if (!val) delete nextMap[key];
-        await setDoc(getDocRef('ven_map'), { map: nextMap });
-        setSyncStatus('saved');
+        await saveDoc('ven_map', { map: nextMap });
+        setSyncStatus(storageMode);
       } catch (err) {
-        setSyncStatus('error');
+        setSyncStatus(storageMode);
         showInlineError('Gagal menyimpan kelas VEN.');
       }
     };
 
     async function persistRequestsDoc(activeReq, historyArr) {
-      if (!currentUser) return;
       setSyncStatus('saving');
       try {
         const nowStr = new Date().toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
         const updatedActive = { ...activeReq, updatedAt: nowStr };
-        await setDoc(getDocRef('requests'), {
+        await saveDoc('requests', {
           active: updatedActive,
           history: historyArr !== undefined ? historyArr : state.requestHistory
         });
-        setSyncStatus('saved');
+        setSyncStatus(storageMode);
       } catch (err) {
-        setSyncStatus('error');
+        setSyncStatus(storageMode);
         showInlineError('Gagal menyimpan data permintaan.');
       }
     }
@@ -2004,21 +2038,32 @@
         docNumber: document.getElementById('req-doc-number').value.trim(),
         docDate: document.getElementById('req-doc-date').value,
         petugas: document.getElementById('req-petugas').value.trim(),
-        catatanPengadaan: document.getElementById('req-note-pengadaan').value.trim(),
-        catatanSupervisi: document.getElementById('req-note-supervisi').value.trim()
+        overallStatus: document.getElementById('req-status-select').value,
+        catatan: document.getElementById('req-note-combined').value.trim()
       });
+    };
+    window.saveRequestToHistory = function () {
+      const nowStr = new Date().toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+      const updated = {
+        ...state.activeRequest,
+        docNumber: document.getElementById('req-doc-number').value.trim() || state.activeRequest.docNumber,
+        docDate: document.getElementById('req-doc-date').value || state.activeRequest.docDate,
+        petugas: document.getElementById('req-petugas').value.trim(),
+        overallStatus: document.getElementById('req-status-select').value,
+        catatan: document.getElementById('req-note-combined').value.trim(),
+        updatedAt: nowStr
+      };
+      const nextHistory = [updated, ...state.requestHistory.filter((h) => h.id !== updated.id)].slice(0, 20);
+      persistRequestsDoc(updated, nextHistory);
+      showToast(`Permintaan "${updated.docNumber}" berhasil disimpan ke riwayat.`, 'success');
     };
 
     window.toggleInReq = function (key, add) {
       const nextItems = { ...(state.activeRequest.items || {}) };
       if (add) {
-        const it = getComputedItems().find((x) => x.key === key);
-        nextItems[key] = {
-          name: it?.name || key,
-          satuan: it?.satuan || 'Unit',
-          qtyDiminta: it?.A || 0,
-          catatan: ''
-        };
+        const it = getComputedItems().find((i) => i.key === key);
+        if (!it) return;
+        nextItems[key] = { name: it.name, satuan: it.satuan, qtyDiminta: it.A, catatan: '' };
       } else {
         delete nextItems[key];
       }
@@ -2049,23 +2094,6 @@
       persistRequestsDoc({ ...state.activeRequest, items: nextItems });
     };
 
-    window.submitRequestWorkflow = function (nextStatus) {
-      const nowStr = new Date().toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
-      const updated = {
-        ...state.activeRequest,
-        docNumber: document.getElementById('req-doc-number').value.trim() || state.activeRequest.docNumber,
-        docDate: document.getElementById('req-doc-date').value || state.activeRequest.docDate,
-        petugas: document.getElementById('req-petugas').value.trim(),
-        catatanPengadaan: document.getElementById('req-note-pengadaan').value.trim(),
-        catatanSupervisi: document.getElementById('req-note-supervisi').value.trim(),
-        overallStatus: nextStatus,
-        updatedAt: nowStr
-      };
-      const nextHistory = [updated, ...state.requestHistory.filter((h) => h.id !== updated.id)].slice(0, 20);
-      persistRequestsDoc(updated, nextHistory);
-      showToast(`Permintaan berhasil diperbarui dengan status "${nextStatus}".`, 'success');
-    };
-
     window.createNewRequestDraft = function () {
       const fresh = defaultReq();
       fresh.docNumber = `PGD/${new Date().getFullYear()}/${String(new Date().getMonth() + 1).padStart(2, '0')}/${String(state.requestHistory.length + 1).padStart(3, '0')}`;
@@ -2082,7 +2110,6 @@
 
     // ---------- 10. SIMULATION & 2-STEP DELETE ----------
     window.loadSimulationData = async function () {
-      if (!currentUser) return;
       setSyncStatus('saving', 'Memuat Data Simulasi...');
       const nowStr = new Date().toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
 
@@ -2125,16 +2152,16 @@
 
       try {
         await persistSalesMonths(salesMonths);
-        await setDoc(getDocRef('mutasi'), mutasi);
-        await setDoc(getDocRef('stok_depo'), stokDepo);
-        await setDoc(getDocRef('stok_lalu'), stokLalu);
-        await setDoc(getDocRef('stok_gudang'), stokGudang);
-        await setDoc(getDocRef('ven_map'), { map: venMap });
-        await setDoc(getDocRef('settings'), { ...state.settings, isSimulation: true });
-        setSyncStatus('saved');
+        await saveDoc('mutasi', mutasi);
+        await saveDoc('stok_depo', stokDepo);
+        await saveDoc('stok_lalu', stokLalu);
+        await saveDoc('stok_gudang', stokGudang);
+        await saveDoc('ven_map', { map: venMap });
+        await saveDoc('settings', { ...state.settings, isSimulation: true });
+        setSyncStatus(storageMode);
         showToast('Data contoh simulasi 3 bulan berhasil dimuat.', 'success');
       } catch (err) {
-        setSyncStatus('error');
+        setSyncStatus(storageMode);
         showInlineError('Gagal memuat data simulasi.');
       }
     };
@@ -2155,7 +2182,7 @@
     };
 
     window.executeDeleteTarget = async function () {
-      if (!currentUser || !pendingDeleteTarget) return;
+      if (!pendingDeleteTarget) return;
       const target = pendingDeleteTarget;
       closeModal('modal-delete');
       setSyncStatus('saving', 'Menghapus Data...');
@@ -2163,22 +2190,22 @@
       try {
         if (target === 'all') {
           const ids = ['sales_m0', 'sales_m1', 'sales_m2', 'mutasi', 'stok_depo', 'stok_lalu', 'stok_gudang', 'ven_map', 'requests'];
-          for (const id of ids) await deleteDoc(getDocRef(id));
-          await setDoc(getDocRef('settings'), { ...state.settings, isSimulation: false });
-          showToast('Seluruh data cloud berhasil dihapus.', 'info');
+          for (const id of ids) await removeDoc(id);
+          await saveDoc('settings', { ...state.settings, isSimulation: false });
+          showToast('Seluruh data berhasil dihapus.', 'info');
         } else if (target.startsWith('sales_')) {
           const idx = Number(target.split('_')[1]);
           const nextMonths = state.salesMonths.filter((_, i) => i !== idx);
           await persistSalesMonths(nextMonths);
           showToast('Slot penjualan berhasil dihapus.', 'info');
         } else {
-          await deleteDoc(getDocRef(target));
+          await removeDoc(target);
           showToast('Dataset berhasil dihapus.', 'info');
         }
-        setSyncStatus('saved');
+        setSyncStatus(storageMode);
       } catch (err) {
-        setSyncStatus('error');
-        showInlineError('Gagal menghapus data dari cloud.');
+        setSyncStatus(storageMode);
+        showInlineError('Gagal menghapus data.');
       }
     };
 
@@ -2283,7 +2310,7 @@
             Nomor: ${esc(req.docNumber || '-')} | Tanggal: ${esc(req.docDate || '-')} | Status: ${esc(req.overallStatus || 'Draft')}
           </p>
           <p style="font-size:11px; margin:4px 0 0 0; color:#4B6375;">
-            Petugas Pengadaan: ${esc(req.petugas || '-')} | Catatan Pengadaan: ${esc(req.catatanPengadaan || '-')} | Catatan Supervisi: ${esc(req.catatanSupervisi || '-')}
+            Petugas Pengadaan: ${esc(req.petugas || '-')} | Catatan: ${esc(req.catatan || '-')}
           </p>
         </div>
         <table>
@@ -2324,8 +2351,8 @@
             <p>( ${esc(req.petugas || '________________________')} )</p>
           </div>
           <div style="text-align:center; width:220px;">
-            <p>Disetujui oleh,</p>
-            <p style="font-weight:bold; margin-bottom:64px;">Supervisi / Kepala Depo</p>
+            <p>Mengetahui / Menyetujui,</p>
+            <p style="font-weight:bold; margin-bottom:64px;">Supervisi / Kepala Instalasi</p>
             <p>( ________________________ )</p>
           </div>
         </div>
@@ -2333,7 +2360,105 @@
       window.print();
     };
 
-    // ---------- 12. NAVIGATION, ROLE & MODAL CLOSE ----------
+    // ---------- 12. STORAGE MODAL, BACKUP JSON & NAVIGATION ----------
+    window.openStorageModal = function (triggerEl) {
+      lastModalTrigger = triggerEl || document.activeElement;
+      const box = document.getElementById('storage-mode-box');
+      const btnDisconnect = document.getElementById('btn-disconnect-cloud');
+      const savedLocalCfg = localStorage.getItem(LOCAL_FB_CONFIG_KEY) || '';
+      document.getElementById('firebase-config-textarea').value = savedLocalCfg;
+
+      if (storageMode === 'cloud') {
+        box.innerHTML = `<div class="font-semibold text-[var(--safe-text)]">Status Saat Ini: Cloud Aktif (Firebase Firestore)</div><p class="text-[var(--ink-secondary)]">Data tersinkronisasi real-time antar perangkat.</p>`;
+        btnDisconnect.classList.toggle('hidden', !savedLocalCfg);
+      } else {
+        box.innerHTML = `<div class="font-semibold text-[var(--info-text)]">Status Saat Ini: Mode Lokal (Browser)</div><p class="text-[var(--ink-secondary)]">Data tersimpan aman di browser ini. Anda dapat mengekspor backup (.json) atau menempelkan konfigurasi Firebase di bawah untuk sinkronisasi cloud.</p>`;
+        btnDisconnect.classList.add('hidden');
+      }
+
+      document.getElementById('modal-storage').classList.remove('hidden');
+    };
+
+    window.saveCloudConfigAndConnect = function () {
+      const raw = document.getElementById('firebase-config-textarea').value.trim();
+      if (!raw) {
+        showToast('Tempelkan JSON konfigurasi Firebase terlebih dahulu.', 'error');
+        return;
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed.apiKey || !parsed.projectId) {
+          showToast('JSON harus memiliki minimal "apiKey" dan "projectId".', 'error');
+          return;
+        }
+        localStorage.setItem(LOCAL_FB_CONFIG_KEY, JSON.stringify(parsed, null, 2));
+        closeModal('modal-storage');
+        showToast('Konfigurasi Firebase disimpan. Menghubungkan ke Cloud...', 'success');
+        setTimeout(() => window.location.reload(), 600);
+      } catch (e) {
+        showToast('Format JSON tidak valid. Periksa tanda kutip dan kurung kurawal.', 'error');
+      }
+    };
+
+    window.disconnectCloudConfig = function () {
+      localStorage.removeItem(LOCAL_FB_CONFIG_KEY);
+      closeModal('modal-storage');
+      showToast('Konfigurasi Cloud dihapus. Beralih ke Mode Lokal...', 'info');
+      setTimeout(() => window.location.reload(), 500);
+    };
+
+    window.exportBackupJson = function () {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        app: 'FarmaPlan',
+        docs: {
+          sales_m0: state.salesMonths[0] || null,
+          sales_m1: state.salesMonths[1] || null,
+          sales_m2: state.salesMonths[2] || null,
+          mutasi: state.mutasi,
+          stok_depo: state.stok_depo,
+          stok_lalu: state.stok_lalu,
+          stok_gudang: state.stok_gudang,
+          settings: state.settings,
+          ven_map: { map: state.venMap },
+          requests: { active: state.activeRequest, history: state.requestHistory }
+        }
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `FarmaPlan_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('File backup (.json) berhasil diunduh.', 'success');
+    };
+
+    window.importBackupJson = function (event) {
+      const file = event.target.files?.[0];
+      event.target.value = '';
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const docs = parsed.docs || parsed;
+          setSyncStatus('saving', 'Memulihkan Backup...');
+          for (const [docId, val] of Object.entries(docs)) {
+            if (val) await saveDoc(docId, val);
+            else await removeDoc(docId);
+          }
+          setSyncStatus(storageMode);
+          closeModal('modal-storage');
+          showToast('Backup data berhasil dipulihkan.', 'success');
+        } catch (err) {
+          setSyncStatus(storageMode);
+          showToast('File backup JSON tidak valid.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    };
+
     window.switchTab = function (tab) {
       state.activeTab = tab;
       ['data', 'plan', 'req'].forEach((t) => {
@@ -2347,31 +2472,6 @@
           btn.className = 'inline-flex items-center gap-2 px-4 min-h-[46px] text-sm font-medium border-b-2 border-transparent text-[var(--ink-secondary)] hover:text-[var(--ink)] whitespace-nowrap transition-colors';
         }
       });
-    };
-
-    window.setRole = function (role) {
-      state.role = role;
-      const btnP = document.getElementById('role-pengadaan-btn');
-      const btnS = document.getElementById('role-supervisi-btn');
-      const title = document.getElementById('role-banner-title');
-      const desc = document.getElementById('role-banner-desc');
-
-      if (role === 'pengadaan') {
-        btnP.setAttribute('aria-pressed', 'true');
-        btnS.setAttribute('aria-pressed', 'false');
-        btnP.className = 'inline-flex items-center gap-1.5 px-4 min-h-[38px] rounded-full text-xs font-medium transition-colors bg-[var(--primary-action)] text-white';
-        btnS.className = 'inline-flex items-center gap-1.5 px-4 min-h-[38px] rounded-full text-xs font-medium transition-colors text-[var(--ink-secondary)] hover:text-[var(--ink)]';
-        title.textContent = 'Mode Aktif: Bagian Pengadaan.';
-        desc.textContent = 'Unggah data penjualan bulanan dan stok, susun permintaan ke gudang, lalu ajukan ke Supervisi.';
-      } else {
-        btnS.setAttribute('aria-pressed', 'true');
-        btnP.setAttribute('aria-pressed', 'false');
-        btnS.className = 'inline-flex items-center gap-1.5 px-4 min-h-[38px] rounded-full text-xs font-medium transition-colors bg-[var(--safe-text)] text-white';
-        btnP.className = 'inline-flex items-center gap-1.5 px-4 min-h-[38px] rounded-full text-xs font-medium transition-colors text-[var(--ink-secondary)] hover:text-[var(--ink)]';
-        title.textContent = 'Mode Aktif: Supervisi.';
-        desc.textContent = 'Tinjau pengajuan permintaan ke gudang, beri catatan supervisi, dan setujui atau minta revisi.';
-      }
-      renderReqSection();
     };
 
     window.closeModal = function (id) {
