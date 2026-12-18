@@ -527,10 +527,22 @@
 
       <!-- Filter & Search Toolbar -->
       <div class="m-card p-5 space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
           <div class="lg:col-span-2">
             <label for="plan-search" class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">Cari Nama atau Kode Obat</label>
-            <input id="plan-search" type="text" oninput="renderPlanTable()" placeholder="Ketik nama obat..." class="m-input w-full" />
+            <input id="plan-search" type="text" oninput="renderPlanTable()" placeholder="Ketik nama atau kode obat..." class="m-input w-full" />
+          </div>
+          <div>
+            <label for="plan-filter-jenis" class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">Jenis / Kategori</label>
+            <select id="plan-filter-jenis" onchange="renderPlanTable()" class="m-input w-full text-xs">
+              <option value="Obat" selected>Obat</option>
+              <option value="all">Semua Jenis</option>
+              <option value="Alkes">Alkes</option>
+              <option value="BHP">BHP</option>
+              <option value="Lab">Lab</option>
+              <option value="Obat Program">Obat Program</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
           </div>
           <div>
             <label for="plan-filter-stok" class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">Status Stok Depo</label>
@@ -543,18 +555,20 @@
             </select>
           </div>
           <div>
-            <label for="plan-filter-gudang" class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">Ketersediaan Gudang</label>
+            <label for="plan-filter-distribusi" class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">Pantauan Distribusi</label>
+            <select id="plan-filter-distribusi" onchange="renderPlanTable()" class="m-input w-full text-xs">
+              <option value="all">Semua Distribusi</option>
+              <option value="masuk">Ada Barang Masuk (Datang)</option>
+              <option value="keluar">Ada Mutasi Keluar (Depo Lain)</option>
+            </select>
+          </div>
+          <div>
+            <label for="plan-filter-gudang" class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">Gudang &amp; ABC-VEN</label>
             <select id="plan-filter-gudang" onchange="renderPlanTable()" class="m-input w-full text-xs">
               <option value="all">Semua Kondisi</option>
               <option value="ready">Tersedia di Gudang</option>
               <option value="limited">Gudang Terbatas</option>
               <option value="empty">Kosong di Gudang</option>
-            </select>
-          </div>
-          <div>
-            <label for="plan-filter-abcven" class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">Kelas ABC / VEN</label>
-            <select id="plan-filter-abcven" onchange="renderPlanTable()" class="m-input w-full text-xs">
-              <option value="all">Semua ABC-VEN</option>
               <option value="ABC:A">ABC: Kelas A</option>
               <option value="ABC:B">ABC: Kelas B</option>
               <option value="ABC:C">ABC: Kelas C</option>
@@ -566,7 +580,13 @@
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[var(--hairline)]">
-          <p id="plan-result-count" class="text-xs text-[var(--ink-secondary)] tabular-nums">Menampilkan 0 item</p>
+          <div class="flex flex-wrap items-center gap-4">
+            <p id="plan-result-count" class="text-xs text-[var(--ink-secondary)] tabular-nums">Menampilkan 0 item</p>
+            <label class="inline-flex items-center gap-2 text-xs text-[var(--ink)] cursor-pointer select-none">
+              <input id="plan-hide-inactive" type="checkbox" checked onchange="renderPlanTable()" class="w-4 h-4 rounded accent-[var(--primary-action)]" />
+              <span>Sembunyikan item pasif (Penjualan 0, Stok Depo 0, &amp; Mutasi 0)</span>
+            </label>
+          </div>
           <div class="flex flex-wrap items-center gap-2.5">
             <button type="button" onclick="exportPlanningExcel()" class="btn-pill btn-tint text-xs">
               <svg class="w-4 h-4 text-[var(--primary)]" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
@@ -709,19 +729,66 @@
   <!-- ==================== MODAL: COLUMN MAPPING ==================== -->
   <div id="modal-mapping" role="dialog" aria-modal="true" aria-labelledby="mapping-title"
     class="hidden no-print fixed inset-0 z-50 bg-[#122634]/45 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl border border-[var(--hairline)] max-w-lg w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto" style="box-shadow: var(--shadow-modal);">
+    <div class="bg-white rounded-2xl border border-[var(--hairline)] max-w-2xl w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto" style="box-shadow: var(--shadow-modal);">
       <div class="flex items-start justify-between gap-3">
         <div>
-          <p class="eyebrow">Konfirmasi Kolom Excel</p>
+          <p class="eyebrow">Konfirmasi Struktur Excel</p>
           <h3 id="mapping-title" class="text-base font-semibold text-[var(--ink)] mt-0.5">Pemetaan Kolom</h3>
           <p id="mapping-subtitle" class="text-xs text-[var(--ink-secondary)] mt-0.5"></p>
         </div>
         <button type="button" onclick="closeModal('modal-mapping')" aria-label="Tutup jendela pemetaan kolom"
           class="w-10 h-10 rounded-full text-[var(--ink-secondary)] hover:bg-[var(--surface-tint)] flex items-center justify-center text-xl leading-none shrink-0">&times;</button>
       </div>
+
+      <!-- Sheet & Header Row Controls (For SIMRS Reports with Title Headers / Multi-Sheet) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl bg-[var(--surface-tint)] border border-[var(--hairline)] p-3.5">
+        <div>
+          <label for="mapping-sheet-select" class="block text-[11px] font-semibold text-[var(--ink-secondary)] mb-1">Pilih Sheet Excel</label>
+          <select id="mapping-sheet-select" onchange="onMappingSheetChange()" class="m-input w-full min-h-[38px] text-xs"></select>
+        </div>
+        <div>
+          <label for="mapping-header-row" class="block text-[11px] font-semibold text-[var(--ink-secondary)] mb-1">Baris Judul Kolom (Header)</label>
+          <select id="mapping-header-row" onchange="onMappingHeaderRowChange()" class="m-input w-full min-h-[38px] text-xs"></select>
+        </div>
+      </div>
+
+      <!-- Distribution Mode Switch (Only shown for Data Keluar-Masuk / Distribusi) -->
+      <div id="mapping-dist-mode-wrap" class="hidden rounded-xl border border-[var(--hairline)] bg-[var(--canvas)] p-3.5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-semibold text-[var(--ink)]">Format File Keluar-Masuk / Distribusi:</span>
+          <div class="inline-flex rounded-full bg-[var(--surface-tint)] p-1 border border-[var(--hairline)]">
+            <button id="btn-mutasi-mode-dist" type="button" onclick="onMutasiModeChange('distribusi')"
+              class="px-3 py-1 rounded-full text-[11px] font-medium transition-colors">Laporan Distribusi (Asal &rarr; Tujuan)</button>
+            <button id="btn-mutasi-mode-col" type="button" onclick="onMutasiModeChange('columns')"
+              class="px-3 py-1 rounded-full text-[11px] font-medium transition-colors">Kolom Masuk &amp; Keluar Terpisah</button>
+          </div>
+        </div>
+        <div id="mapping-my-unit-wrap" class="hidden">
+          <label for="mapping-my-unit" class="block text-xs font-medium text-[var(--ink-secondary)] mb-1">
+            Kata Kunci Nama Depo Anda (Opsional jika kolom TIPE sudah dipetakan)
+          </label>
+          <input id="mapping-my-unit" type="text" oninput="updateDistPreview()" placeholder="Contoh: DEPO RAWAT INAP"
+            class="m-input w-full min-h-[38px] text-xs" />
+          <p class="text-[11px] text-[var(--ink-secondary)] mt-1">
+            Sistem otomatis mewarisi baris <strong>TIPE / PENGIRIM / PENERIMA</strong> yang kosong dari baris di atasnya (format Medify). Jika kolom <strong>TIPE</strong> dipilih, <em>Masuk</em> &rarr; Barang Masuk dan <em>Keluar</em> &rarr; Mutasi Depo Lain.
+          </p>
+        </div>
+      </div>
+
+      <!-- Sales Total Price Option (For Medify HARGA POKOK / PENJUALAN KOTOR) -->
+      <div id="mapping-sales-price-wrap" class="hidden rounded-xl border border-[var(--hairline)] bg-[var(--canvas)] px-3.5 py-2.5 flex items-center gap-2.5">
+        <input id="mapping-price-is-total" type="checkbox" class="w-4 h-4 rounded accent-[var(--primary-action)]" />
+        <label for="mapping-price-is-total" class="text-xs text-[var(--ink)] cursor-pointer">
+          Kolom Harga adalah <strong>Total Nilai</strong> (seperti <em>HARGA POKOK</em> / <em>PENJUALAN KOTOR</em> Medify), bagi otomatis dengan QTY untuk mendapat harga satuan.
+        </label>
+      </div>
+
+      <!-- Live Distribution Detection Summary -->
+      <div id="mapping-dist-summary" class="hidden rounded-xl border border-[#BCE3D2] bg-[var(--safe-bg)] px-3.5 py-2.5 text-xs text-[var(--safe-text)] space-y-1"></div>
+
       <div id="mapping-fifo-note" class="hidden rounded-2xl bg-[var(--warn-bg)] border border-[#F2D5A5] p-3.5 text-xs text-[var(--warn-text)] space-y-1"></div>
-      <div id="mapping-fields" class="space-y-3"></div>
-      <div id="mapping-preview" class="rounded-xl bg-[var(--surface-tint)] border border-[var(--hairline)] p-3 text-[11px] text-[var(--ink-secondary)] break-words"></div>
+      <div id="mapping-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      <div id="mapping-preview" class="rounded-xl bg-[var(--surface-tint)] border border-[var(--hairline)] p-3 text-[11px] text-[var(--ink-secondary)] overflow-x-auto"></div>
       <div class="flex justify-end gap-2.5 pt-2">
         <button type="button" onclick="closeModal('modal-mapping')" class="btn-pill btn-tint text-xs">Batal</button>
         <button type="button" onclick="confirmMappingAndSave()" class="btn-pill btn-primary text-xs">Simpan Data</button>
@@ -930,49 +997,67 @@
     const OTHER_SLOTS = [
       {
         key: 'mutasi',
-        title: 'Data Keluar-Masuk',
-        desc: 'Pantau barang datang dari gudang (Baru Datang) dan mutasi ke depo lain (Mutasi Depo).',
+        title: 'Data Keluar-Masuk / Distribusi',
+        desc: 'Mendukung Laporan Distribusi (Asal ke Tujuan) maupun kolom Barang Masuk dan Mutasi Depo terpisah.',
         fields: [
-          { id: 'name', label: 'Nama Obat / Item *', required: true, hints: ['nama obat', 'nama barang', 'nama item', 'item', 'obat', 'nama'] },
-          { id: 'barangMasuk', label: 'Kolom Barang Masuk', required: false, hints: ['barang masuk', 'masuk', 'terima', 'penerimaan', 'in'] },
-          { id: 'keluarDepo', label: 'Kolom Mutasi Depo Lain', required: false, hints: ['mutasi', 'keluar depo', 'depo lain', 'transfer', 'keluar', 'out'] }
+          { id: 'name', label: 'Nama Obat / Barang *', required: true, hints: ['nama obat', 'nama barang', 'nama item', 'nama produk', 'uraian', 'obat/alkes', 'item', 'obat', 'barang', 'nama'] },
+          { id: 'barangMasuk', label: 'Kolom Barang Masuk', required: false, hints: ['barang masuk', 'masuk', 'terima', 'penerimaan', 'jml masuk', 'in'] },
+          { id: 'keluarDepo', label: 'Kolom Mutasi Depo Lain', required: false, hints: ['mutasi', 'keluar depo', 'depo lain', 'transfer', 'keluar', 'jml keluar', 'out'] }
+        ],
+        distFields: [
+          { id: 'name', label: 'Nama Obat / Barang *', required: true, hints: ['nama barang', 'nama obat', 'nama produk', 'nama item', 'uraian', 'obat/alkes', 'item', 'obat', 'barang', 'nama'] },
+          { id: 'tipe', label: 'Tipe (Masuk / Keluar)', required: false, hints: ['tipe', 'jenis', 'status', 'arah'] },
+          { id: 'asal', label: 'Pengirim / Unit Asal', required: false, hints: ['pengirim', 'asal', 'dari', 'unit asal', 'depo asal', 'gudang asal', 'ruangan asal', 'sumber'] },
+          { id: 'tujuan', label: 'Penerima / Unit Tujuan', required: false, hints: ['penerima', 'tujuan', 'ke', 'unit tujuan', 'depo tujuan', 'ruangan tujuan', 'lokasi tujuan'] },
+          { id: 'qty', label: 'Jumlah Distribusi *', required: true, isNumeric: true, hints: ['jumlah', 'qty', 'jml', 'banyaknya', 'kuantitas', 'total', 'distribusi', 'kirim'] }
         ]
       },
       {
         key: 'stok_depo',
         title: 'Stok Depo Saat Ini',
-        desc: 'Sisa Stok Akhir (E) untuk perhitungan konsumsi dan status ketersediaan depo.',
+        desc: 'Sisa Stok Akhir (E). Otomatis membaca kolom AKHIR/FISIK dan menjumlahkan stok multi-batch.',
         fields: [
-          { id: 'name', label: 'Nama Obat / Item *', required: true, hints: ['nama obat', 'nama barang', 'nama item', 'item', 'obat', 'nama'] },
-          { id: 'satuan', label: 'Satuan (Opsional)', required: false, hints: ['satuan', 'unit', 'kemasan'] },
-          { id: 'qty', label: 'Jumlah Stok Depo *', required: true, hints: ['stok depo', 'stok', 'sisa', 'jumlah', 'qty', 'saldo'] }
+          { id: 'kode', label: 'Kode Barang (Opsional)', required: false, hints: ['kode barang', 'kode ba', 'kode obat', 'kode'] },
+          { id: 'name', label: 'Nama Obat / Barang *', required: true, hints: ['nama barang', 'nama obat', 'nama produk', 'nama item', 'uraian', 'obat/alkes', 'item', 'obat', 'barang', 'nama'] },
+          { id: 'jenis', label: 'Group / Jenis (Opsional)', required: false, hints: ['group', 'jenis', 'kategori', 'golongan'] },
+          { id: 'satuan', label: 'Satuan (Opsional)', required: false, hints: ['satuan', 'unit', 'kemasan', 'sat'] },
+          { id: 'qty', label: 'Jumlah Stok Depo *', required: true, isNumeric: true, hints: ['akhir', 'stok akhir', 'stok fisik', 'fisik', 'stok real', 'stok riil', 'stok depo', 'depo ri', 'depo rawat inap', 'hasil so', 'real', 'stok sistem', 'stok', 'sisa', 'jumlah', 'qty', 'saldo'] },
+          { id: 'harga', label: 'Harga Satuan (Opsional)', required: false, isNumeric: true, hints: ['harga', 'harga satuan', 'hna', 'hpp'] }
         ]
       },
       {
         key: 'stok_lalu',
         title: 'Stok Bulan Kemarin',
-        desc: 'Pembanding stok bulan lalu terhadap stok saat ini untuk melihat selisih stok.',
+        desc: 'Pembanding stok opname bulan lalu terhadap stok saat ini (otomatis jumlahkan multi-batch).',
         fields: [
-          { id: 'name', label: 'Nama Obat / Item *', required: true, hints: ['nama obat', 'nama barang', 'nama item', 'item', 'obat', 'nama'] },
-          { id: 'qty', label: 'Stok Bulan Kemarin *', required: true, hints: ['stok lalu', 'bulan lalu', 'so lalu', 'stok', 'sisa', 'jumlah', 'qty'] }
+          { id: 'kode', label: 'Kode Barang (Opsional)', required: false, hints: ['kode barang', 'kode ba', 'kode obat', 'kode'] },
+          { id: 'name', label: 'Nama Obat / Barang *', required: true, hints: ['nama barang', 'nama obat', 'nama produk', 'nama item', 'uraian', 'obat/alkes', 'item', 'obat', 'barang', 'nama'] },
+          { id: 'qty', label: 'Stok Bulan Kemarin *', required: true, isNumeric: true, hints: ['depo ri', 'depo rawat inap', 'depo', 'akhir', 'stok akhir', 'stok fisik', 'fisik', 'stok real', 'stok riil', 'stok lalu', 'bulan lalu', 'so lalu', 'hasil so', 'real', 'stok', 'sisa', 'jumlah', 'qty', 'saldo'] }
         ]
       },
       {
         key: 'stok_gudang',
         title: 'Stok Gudang Farmasi',
-        desc: 'Filter realitas permintaan: menandai Gudang Kosong atau Gudang Terbatas.',
+        desc: 'Filter realitas permintaan: menandai Gudang Kosong atau Gudang Terbatas (multi-batch otomatis dijumlahkan).',
         fields: [
-          { id: 'name', label: 'Nama Obat / Item *', required: true, hints: ['nama obat', 'nama barang', 'nama item', 'item', 'obat', 'nama'] },
-          { id: 'qty', label: 'Stok Tersedia di Gudang *', required: true, hints: ['stok gudang', 'gudang', 'tersedia', 'stok', 'sisa', 'jumlah', 'qty'] }
+          { id: 'kode', label: 'Kode Barang (Opsional)', required: false, hints: ['kode barang', 'kode ba', 'kode obat', 'kode'] },
+          { id: 'name', label: 'Nama Obat / Barang *', required: true, hints: ['nama barang', 'nama obat', 'nama produk', 'nama item', 'uraian', 'obat/alkes', 'item', 'obat', 'barang', 'nama'] },
+          { id: 'jenis', label: 'Group / Jenis (Opsional)', required: false, hints: ['group', 'jenis', 'kategori', 'golongan'] },
+          { id: 'satuan', label: 'Satuan (Opsional)', required: false, hints: ['satuan', 'unit', 'kemasan', 'sat'] },
+          { id: 'qty', label: 'Stok Tersedia di Gudang *', required: true, isNumeric: true, hints: ['akhir', 'stok akhir', 'stok fisik', 'fisik', 'stok gudang', 'gudang', 'tersedia', 'stok real', 'stok riil', 'real', 'stok', 'sisa', 'jumlah', 'qty', 'saldo'] },
+          { id: 'harga', label: 'Harga Satuan (Opsional)', required: false, isNumeric: true, hints: ['harga', 'harga satuan', 'hna', 'hpp'] }
         ]
       }
     ];
 
     const SALES_FIELDS = [
-      { id: 'name', label: 'Nama Obat / Item *', required: true, hints: ['nama obat', 'nama barang', 'nama item', 'item', 'obat', 'nama'] },
-      { id: 'satuan', label: 'Satuan (Opsional)', required: false, hints: ['satuan', 'unit', 'kemasan'] },
-      { id: 'qty', label: 'Jumlah Terjual / Pemakaian *', required: true, hints: ['jumlah', 'qty', 'terjual', 'penjualan', 'pemakaian', 'keluar', 'total'] },
-      { id: 'harga', label: 'Harga Satuan (Opsional u/ ABC)', required: false, hints: ['harga', 'hna', 'price', 'tarif', 'biaya'] }
+      { id: 'kode', label: 'Kode Obat (Opsional)', required: false, hints: ['kode barang', 'kode ba', 'kode obat', 'kode'] },
+      { id: 'name', label: 'Nama Obat / Produk *', required: true, hints: ['nama produk', 'nama barang', 'nama obat', 'nama item', 'uraian', 'obat/alkes', 'item', 'obat', 'barang', 'nama'] },
+      { id: 'jenis', label: 'Jenis / Group (Opsional)', required: false, hints: ['jenis', 'group', 'kategori', 'golongan'] },
+      { id: 'satuan', label: 'Satuan (Opsional)', required: false, hints: ['satuan', 'unit', 'kemasan', 'sat'] },
+      { id: 'qty', label: 'Jumlah Terjual / QTY *', required: true, isNumeric: true, hints: ['qty', 'jumlah terjual', 'qty terjual', 'jml terjual', 'terjual', 'penjualan', 'pemakaian', 'jumlah', 'jml', 'keluar'] },
+      { id: 'qtyRetur', label: 'QTY Retur (Opsional)', required: false, isNumeric: true, hints: ['qty retur', 'retur qty', 'jumlah retur', 'jml retur'] },
+      { id: 'harga', label: 'Harga / Harga Pokok (Opsional)', required: false, isNumeric: true, hints: ['harga satuan', 'harga pokok', 'penjualan kotor', 'harga jual', 'harga', 'hna', 'hpp', 'price', 'tarif'] }
     ];
 
     // ---------- 3. UTILITIES ----------
@@ -980,17 +1065,104 @@
       return String(name || '')
         .trim()
         .toLowerCase()
-        .replace(/\s+/g, ' ')
-        .replace(/[^a-z0-9 ]/g, '')
+        .replace(/(\d),(\d)/g, '$1.$2')
+        .replace(/(\d)(mg|mcg|ml|gr|g|iu|cc|l|%)\b/g, '$1 $2')
+        .replace(/[^a-z0-9 ]/g, ' ')
         .replace(/\s+/g, '_')
+        .replace(/^_+|_+$/g, '')
         .slice(0, 120) || 'item_' + Math.random().toString(36).slice(2, 8);
     }
 
+    function normalizeCode(code) {
+      return String(code || '').trim().toUpperCase().replace(/\s+/g, '');
+    }
+
+    function inferItemCategory(kode, jenisRaw, name) {
+      const j = String(jenisRaw || '').trim();
+      if (j && !/^[\d.,\s%-]+$/.test(j)) {
+        const jl = j.toLowerCase();
+        if (jl.includes('obat')) return 'Obat';
+        if (jl.includes('alkes') || jl.includes('alkort') || jl.includes('alkp') || jl.includes('alko')) return 'Alkes';
+        if (jl.includes('bhp')) return 'BHP';
+        if (jl.includes('lab')) return 'Lab';
+        if (jl.includes('prog')) return 'Obat Program';
+        return j;
+      }
+      const k = normalizeCode(kode);
+      if (k) {
+        if (/^(ALKP|ALKORT|ALKO|ALK)-/.test(k)) return 'Alkes';
+        if (/^BHP-/.test(k)) return 'BHP';
+        if (/^LAB-/.test(k)) return 'Lab';
+        if (/^BD-/.test(k)) return 'BDRS';
+        if (/^PNJ-/.test(k)) return 'Penunjang';
+        if (/^PRG/.test(k)) return 'Obat Program';
+        if (/^[KBPT]\d{2}[A-Z]\d+/.test(k)) return 'Obat';
+      }
+      const nl = String(name || '').toLowerCase();
+      if (/\b(tablet|tab|kapsul|kap|kaplet|injeksi|inj|infus|sirup|syrup|salep|krim|cream|gel|tetes|oral solution|supp|serbuk|puyer|vial|ampul|drop|obat kumur)\b/.test(nl)) return 'Obat';
+      if (/\b(catheter|syringe|swab|mask|needle|sling|filter|glove|plate|screw|connector|circuit|polifix|transfusion|buret|enema|colostomy|suction|dressing|stapler)\b/.test(nl)) return 'Alkes';
+      return 'Lainnya';
+    }
+
+    function inferSediaanGroup(name, kode, jenis) {
+      const nl = String(name || '').toUpperCase();
+      const k = normalizeCode(kode);
+      if (nl.includes('PROGRAM') || nl.includes('FDC') || nl.includes('OAT') || /^PRG/.test(k)) return 'PROGRAM';
+      if (nl.includes('TETES MATA') || nl.includes('EYE DROP') || nl.includes('SALEP MATA')) return 'TETES MATA';
+      if (nl.includes('TETES TELINGA') || nl.includes('EAR DROP')) return 'TETES TELINGA';
+      if (nl.includes('INFUS') || nl.includes('SOFT BAG')) return 'INFUS';
+      if (nl.includes('INJEKSI') || /\bINJ\b/.test(nl) || nl.includes('VIAL') || nl.includes('AMPUL')) return 'INJEKSI';
+      if (nl.includes('SIRUP') || nl.includes('SYRUP') || nl.includes('SUSPENSI') || nl.includes('ORAL SOLUTION') || nl.includes('DROP')) return 'SIRUP';
+      if (nl.includes('OBAT KUMUR') || nl.includes('SALEP') || nl.includes('KRIM') || nl.includes('CREAM') || nl.includes('GEL') || nl.includes('TOPIKAL') || nl.includes('SPRAY') || nl.includes('SUPP')) return 'TOPIKAL';
+      if (nl.includes('TABLET') || /\bTAB\b/.test(nl) || nl.includes('KAPLET') || nl.includes('KAPSUL') || /\bKAP\b/.test(nl) || nl.includes('PUYER')) return 'TABLET';
+      return String(jenis || 'LAINNYA').toUpperCase();
+    }
+
+    function isSummaryRow(name, kode = '') {
+      const s = String(name || '').trim();
+      const k = normalizeCode(kode);
+      if (!s) return true;
+      // Reject purely numeric / punctuation rows (e.g. "107,515", "12,345,108.83" from Medify colspan subtotal rows)
+      if (!/[a-zA-Z]/.test(s) || /^[\d.,\s%+-]+$/.test(s)) return true;
+      const sl = s.toLowerCase();
+      if (/^(total|grand\s*total|sub\s*total|subtotal|jumlah\s*total|jumlah\s*keseluruhan|rekapitulasi|lainnya|tunai\s*-?\s*lainnya|rawat\s*jalan|rawat\s*inap)$/i.test(sl)) return true;
+      if (k && /^(TOTAL|SUBTOTAL|GRANDTOTAL|RAWATJALAN|RAWATINAP|LAINNYA|TUNAI|BPJS|UMUM|ASURANSI)$/.test(k)) return true;
+      return false;
+    }
+
+    // Smart Indonesian & International number parser (e.g. "1.250", "1.250,50", "1,250.50")
     function parseNum(val) {
       if (typeof val === 'number') return isNaN(val) ? 0 : val;
-      if (!val) return 0;
-      const cleaned = String(val).replace(/[^0-9.,-]/g, '').replace(/,/g, '.');
-      const n = parseFloat(cleaned);
+      if (val === null || val === undefined || val === '') return 0;
+      let str = String(val).trim().replace(/[^0-9.,-]/g, '');
+      if (!str) return 0;
+
+      const hasDot = str.includes('.');
+      const hasComma = str.includes(',');
+
+      if (hasDot && hasComma) {
+        if (str.lastIndexOf(',') > str.lastIndexOf('.')) {
+          // Format Indonesia: 1.250,50
+          str = str.replace(/\./g, '').replace(',', '.');
+        } else {
+          // Format US: 1,250.50
+          str = str.replace(/,/g, '');
+        }
+      } else if (hasDot) {
+        const parts = str.split('.');
+        if (parts.length > 2 || (parts.length === 2 && parts[1].length === 3)) {
+          str = str.replace(/\./g, '');
+        }
+      } else if (hasComma) {
+        const parts = str.split(',');
+        if (parts.length > 2 || (parts.length === 2 && parts[1].length === 3)) {
+          str = str.replace(/,/g, '');
+        } else {
+          str = str.replace(',', '.');
+        }
+      }
+
+      const n = parseFloat(str);
       return isNaN(n) ? 0 : n;
     }
 
@@ -1176,55 +1348,88 @@
     // ---------- 6. COMPUTATION ENGINE ----------
     function getComputedItems() {
       const merged = {};
-      const activeMonthCount = Math.max(1, state.salesMonths.length);
+      const codeToKey = {};
 
-      const ensure = (key, name, satuan) => {
-        if (!merged[key]) {
-          merged[key] = {
-            key,
-            name: name || key,
+      const ensure = (key, name, satuan, kode, jenis) => {
+        if (isSummaryRow(name, kode)) return null;
+        const cleanCode = normalizeCode(kode);
+        let resolvedKey = key;
+        if (cleanCode && codeToKey[cleanCode]) {
+          resolvedKey = codeToKey[cleanCode];
+        } else if (merged[key] && cleanCode && !codeToKey[cleanCode]) {
+          codeToKey[cleanCode] = key;
+        }
+
+        if (!merged[resolvedKey]) {
+          merged[resolvedKey] = {
+            key: resolvedKey,
+            kode: cleanCode || '',
+            name: name || resolvedKey,
+            jenis: inferItemCategory(cleanCode, jenis, name),
             satuan: satuan || 'Unit',
             salesByMonth: [0, 0, 0],
             harga: 0,
             barangMasuk: 0,
             keluarDepo: 0,
+            masukDari: '',
+            keluarKe: '',
             stokDepo: 0,
             stokBulanLalu: 0,
             stokGudang: 0
           };
-        } else if (satuan && merged[key].satuan === 'Unit') {
-          merged[key].satuan = satuan;
+          if (cleanCode) codeToKey[cleanCode] = resolvedKey;
+        } else {
+          const it = merged[resolvedKey];
+          if (cleanCode && !it.kode) {
+            it.kode = cleanCode;
+            codeToKey[cleanCode] = resolvedKey;
+          }
+          if (satuan && it.satuan === 'Unit') it.satuan = satuan;
+          if (jenis && (it.jenis === 'Lainnya' || !it.jenis)) {
+            it.jenis = inferItemCategory(it.kode, jenis, it.name);
+          } else if (it.jenis === 'Lainnya' && it.kode) {
+            it.jenis = inferItemCategory(it.kode, '', it.name);
+          }
         }
-        return merged[key];
+        return merged[resolvedKey];
       };
 
       state.salesMonths.forEach((m, idx) => {
         Object.entries(m.items || {}).forEach(([key, val]) => {
-          const it = ensure(key, val.name, val.satuan);
-          it.salesByMonth[idx] = Number(val.qty) || 0;
+          const it = ensure(key, val.name, val.satuan, val.kode, val.jenis);
+          if (!it) return;
+          it.salesByMonth[idx] = (it.salesByMonth[idx] || 0) + (Number(val.qty) || 0);
           if (Number(val.harga) > 0) it.harga = Number(val.harga);
         });
       });
 
-      Object.entries(state.mutasi?.items || {}).forEach(([key, val]) => {
-        const it = ensure(key, val.name, val.satuan);
-        it.barangMasuk = Number(val.barangMasuk) || 0;
-        it.keluarDepo = Number(val.keluarDepo) || 0;
-      });
-
       Object.entries(state.stok_depo?.items || {}).forEach(([key, val]) => {
-        const it = ensure(key, val.name, val.satuan);
-        it.stokDepo = Number(val.qty) || 0;
+        const it = ensure(key, val.name, val.satuan, val.kode, val.jenis);
+        if (!it) return;
+        it.stokDepo += Number(val.qty) || 0;
+        if (it.harga <= 0 && Number(val.harga) > 0) it.harga = Number(val.harga);
       });
 
       Object.entries(state.stok_lalu?.items || {}).forEach(([key, val]) => {
-        const it = ensure(key, val.name, val.satuan);
-        it.stokBulanLalu = Number(val.qty) || 0;
+        const it = ensure(key, val.name, val.satuan, val.kode, val.jenis);
+        if (!it) return;
+        it.stokBulanLalu += Number(val.qty) || 0;
       });
 
       Object.entries(state.stok_gudang?.items || {}).forEach(([key, val]) => {
-        const it = ensure(key, val.name, val.satuan);
-        it.stokGudang = Number(val.qty) || 0;
+        const it = ensure(key, val.name, val.satuan, val.kode, val.jenis);
+        if (!it) return;
+        it.stokGudang += Number(val.qty) || 0;
+        if (it.harga <= 0 && Number(val.harga) > 0) it.harga = Number(val.harga);
+      });
+
+      Object.entries(state.mutasi?.items || {}).forEach(([key, val]) => {
+        const it = ensure(key, val.name, val.satuan, val.kode, val.jenis);
+        if (!it) return;
+        it.barangMasuk += Number(val.barangMasuk) || 0;
+        it.keluarDepo += Number(val.keluarDepo) || 0;
+        if (val.masukDari) it.masukDari = val.masukDari;
+        if (val.keluarKe) it.keluarKe = val.keluarKe;
       });
 
       const { periodeHari, bufferPct, leadTime, includeMutasi } = state.settings;
@@ -1233,10 +1438,13 @@
       const safeLead = Math.max(0, Number(leadTime) || 0);
 
       const list = Object.values(merged).map((it) => {
-        const totalSalesActive = state.salesMonths.length > 0
-          ? it.salesByMonth.slice(0, state.salesMonths.length).reduce((a, b) => a + b, 0)
-          : 0;
-        const avgBulanan = state.salesMonths.length > 0 ? totalSalesActive / activeMonthCount : 0;
+        // Average ONLY across months with sales > 0 (e.g. [200, 300, 0] => 250; [300, 0, 0] => 300)
+        const nonZeroSales = state.salesMonths.length > 0
+          ? it.salesByMonth.slice(0, state.salesMonths.length).filter((v) => v > 0)
+          : [];
+        const totalSalesActive = nonZeroSales.reduce((a, b) => a + b, 0);
+        const activeDivisor = nonZeroSales.length;
+        const avgBulanan = activeDivisor > 0 ? totalSalesActive / activeDivisor : 0;
         const pemakaianEfektifBulanan = avgBulanan + (includeMutasi ? it.keluarDepo : 0);
         const avgHarian = pemakaianEfektifBulanan / 30;
 
@@ -1247,15 +1455,23 @@
         const saranRealistis = Math.min(A, it.stokGudang);
         const selisihBulanLalu = it.stokDepo - it.stokBulanLalu;
         const nilaiPakai = avgBulanan * it.harga;
+        const grupSediaan = inferSediaanGroup(it.name, it.kode, it.jenis);
 
         let statusStok = 'Aman';
-        if (it.stokDepo <= 0) statusStok = 'Kosong';
-        else if (avgHarian > 0 && it.stokDepo <= avgHarian * 3) statusStok = 'Kritis';
-        else if (avgHarian > 0 && it.stokDepo <= avgHarian * 7) statusStok = 'Menipis';
+        if (it.stokDepo <= 0) {
+          statusStok = 'Kosong';
+        } else if (avgHarian > 0 && it.stokDepo <= Math.max(C, avgHarian * 7)) {
+          statusStok = 'Kritis';
+        } else if (A > 0) {
+          statusStok = 'Menipis';
+        }
 
         let gudangStatus = 'ready';
-        if (it.stokGudang <= 0) gudangStatus = 'empty';
-        else if (A > 0 && it.stokGudang < A) gudangStatus = 'limited';
+        if (it.stokGudang <= 0) {
+          gudangStatus = 'empty';
+        } else if (A > 0 && it.stokGudang < A) {
+          gudangStatus = 'limited';
+        }
 
         const flags = [];
         if (A > 0 && it.stokGudang <= 0) flags.push({ label: 'Gudang Kosong', bg: 'var(--crit-bg)', text: 'var(--crit-text)' });
@@ -1265,6 +1481,8 @@
 
         return {
           ...it,
+          grupSediaan,
+          activeDivisor,
           avgBulanan,
           avgHarian,
           B, C, D, A,
@@ -1412,10 +1630,16 @@
               </div>
               <p class="text-xs text-[var(--ink-secondary)] mt-2.5">${slot.desc}</p>
               ${hasData ? `
-                <div class="mt-3 rounded-xl bg-[var(--surface-tint)] p-3 text-xs text-[var(--ink-secondary)] space-y-0.5">
+                <div class="mt-3 rounded-xl bg-[var(--surface-tint)] p-3 text-xs text-[var(--ink-secondary)] space-y-1">
                   <div class="truncate font-medium text-[var(--ink)]" title="${esc(ds.fileName)}">${esc(ds.fileName)}</div>
                   <div>${esc(ds.uploadedAt)}</div>
                   <div class="tabular-nums font-medium text-[var(--info-text)]">${fmtNum(ds.itemCount)} item obat</div>
+                  ${slot.key === 'mutasi' && (ds.totalMasuk > 0 || ds.totalKeluar > 0) ? `
+                    <div class="flex flex-wrap gap-1.5 pt-1 tabular-nums">
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-[var(--safe-bg)] text-[var(--safe-text)]">Masuk: ${fmtNum(ds.countMasuk || 0)} (+${fmtNum(ds.totalMasuk || 0)})</span>
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-[var(--warn-bg)] text-[var(--warn-text)]">Keluar: ${fmtNum(ds.countKeluar || 0)} (-${fmtNum(ds.totalKeluar || 0)})</span>
+                    </div>
+                  ` : ''}
                 </div>
               ` : `
                 <div class="mt-3 rounded-xl border border-dashed border-[var(--hairline)] p-3 text-xs text-[var(--ink-secondary)] text-center">
@@ -1507,16 +1731,42 @@
       }
 
       const q = (document.getElementById('plan-search')?.value || '').trim().toLowerCase();
+      const jenisSel = document.getElementById('plan-filter-jenis');
+      const jenisF = jenisSel?.value || 'all';
       const stokF = document.getElementById('plan-filter-stok')?.value || 'all';
+      const distF = document.getElementById('plan-filter-distribusi')?.value || 'all';
       const gudangF = document.getElementById('plan-filter-gudang')?.value || 'all';
-      const abcvenF = document.getElementById('plan-filter-abcven')?.value || 'all';
+      const hideInactive = !!document.getElementById('plan-hide-inactive')?.checked;
 
+      // Dynamically sync available categories into #plan-filter-jenis
+      if (jenisSel) {
+        const catCounts = {};
+        items.forEach((it) => { catCounts[it.jenis] = (catCounts[it.jenis] || 0) + 1; });
+        const catList = Object.keys(catCounts).sort((a, b) => (a === 'Obat' ? -1 : b === 'Obat' ? 1 : a.localeCompare(b)));
+        const validJenis = (jenisF === 'all' || catCounts[jenisF]) ? jenisF : (catCounts['Obat'] ? 'Obat' : 'all');
+        const nextOpts = `<option value="all" ${validJenis === 'all' ? 'selected' : ''}>Semua Jenis (${fmtNum(items.length)})</option>` +
+          catList.map((c) => `<option value="${esc(c)}" ${c === validJenis ? 'selected' : ''}>${esc(c)} (${fmtNum(catCounts[c])})</option>`).join('');
+        if (jenisSel.innerHTML !== nextOpts) {
+          jenisSel.innerHTML = nextOpts;
+          jenisSel.value = validJenis;
+        }
+      }
+
+      const activeJenisF = jenisSel?.value || 'all';
       const filtered = items.filter((it) => {
-        if (q && !it.name.toLowerCase().includes(q) && !it.key.includes(q)) return false;
+        if (hideInactive && it.avgBulanan <= 0 && it.stokDepo <= 0 && it.barangMasuk <= 0 && it.keluarDepo <= 0) return false;
+        if (q && !it.name.toLowerCase().includes(q) && !it.key.includes(q) && !(it.kode || '').toLowerCase().includes(q)) return false;
+        if (activeJenisF !== 'all' && it.jenis !== activeJenisF) return false;
         if (stokF !== 'all' && it.statusStok !== stokF) return false;
-        if (gudangF !== 'all' && it.gudangStatus !== gudangF) return false;
-        if (abcvenF.startsWith('ABC:') && it.abc !== abcvenF.split(':')[1]) return false;
-        if (abcvenF.startsWith('VEN:') && it.ven !== abcvenF.split(':')[1]) return false;
+        if (distF === 'masuk' && it.barangMasuk <= 0) return false;
+        if (distF === 'keluar' && it.keluarDepo <= 0) return false;
+        if (gudangF.startsWith('ABC:')) {
+          if (it.abc !== gudangF.split(':')[1]) return false;
+        } else if (gudangF.startsWith('VEN:')) {
+          if (it.ven !== gudangF.split(':')[1]) return false;
+        } else if (gudangF !== 'all' && it.gudangStatus !== gudangF) {
+          return false;
+        }
         return true;
       });
 
@@ -1538,62 +1788,56 @@
       };
 
       const mLabels = state.salesMonths.map((m, i) => m.label ? m.label.split(' ')[0] : `Bln ${i + 1}`);
+      const reqItems = state.activeRequest.items || {};
 
       wrapper.innerHTML = `
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
+          <table class="w-full text-left border-collapse text-xs">
             <thead>
-              <tr class="bg-[var(--surface-tint)] border-b border-[var(--hairline)] text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
-                <th class="sticky-col py-3.5 px-4 min-w-[220px]">Nama Obat &amp; Satuan</th>
-                <th class="py-3.5 px-3 text-right min-w-[140px]">Pemakaian (${mLabels.length ? mLabels.join(' / ') : 'Bln'})</th>
-                <th class="py-3.5 px-3 text-right">Rata2/Bln</th>
-                <th class="py-3.5 px-3 text-right">Lalu ke Depo</th>
-                <th class="py-3.5 px-3 text-center">Status Depo</th>
-                <th class="py-3.5 px-3 text-right">Datang / Mutasi</th>
-                <th class="py-3.5 px-3 text-right">Stok Gudang</th>
-                <th class="py-3.5 px-3 text-center">ABC / VEN</th>
-                <th class="py-3.5 px-3 text-right bg-[#E1F1F8]">Saran (A)</th>
-                <th class="py-3.5 px-4 text-center">Aksi</th>
+              <tr class="bg-[var(--surface-tint)] border-b border-[var(--hairline)] text-[var(--ink-secondary)]">
+                <th class="sticky-col py-3.5 px-4 font-semibold min-w-[230px]">Nama Obat &amp; Penanda</th>
+                <th class="py-3.5 px-3 font-semibold text-center whitespace-nowrap">ABC / VEN</th>
+                <th class="py-3.5 px-3 font-semibold text-right whitespace-nowrap">
+                  Rata-rata/Bln
+                  <div class="text-[10px] font-normal">${mLabels.length ? esc(mLabels.join(' / ')) : 'Belum ada penjualan'}</div>
+                </th>
+                <th class="py-3.5 px-3 font-semibold text-right whitespace-nowrap">Stok Lalu</th>
+                <th class="py-3.5 px-3 font-semibold text-right whitespace-nowrap">Stok Depo (E)</th>
+                <th class="py-3.5 px-3 font-semibold text-right whitespace-nowrap">Masuk / Mutasi</th>
+                <th class="py-3.5 px-3 font-semibold text-right whitespace-nowrap">Stok Gudang</th>
+                <th class="py-3.5 px-3 font-semibold text-right whitespace-nowrap">Saran (A)</th>
+                <th class="py-3.5 px-4 font-semibold text-right whitespace-nowrap">Aksi</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-[var(--hairline)] text-xs">
+            <tbody class="divide-y divide-[var(--hairline)]">
               ${filtered.map((it) => {
-                const inReq = !!state.activeRequest.items?.[it.key];
+                const inReq = !!reqItems[it.key];
                 const diffStr = it.selisihBulanLalu > 0 ? `+${fmtNum(it.selisihBulanLalu)}` : fmtNum(it.selisihBulanLalu);
                 const diffColor = it.selisihBulanLalu < 0 ? 'text-[var(--crit-text)]' : (it.selisihBulanLalu > 0 ? 'text-[var(--safe-text)]' : 'text-[var(--ink-secondary)]');
-                const salesCols = state.salesMonths.length > 0
-                  ? it.salesByMonth.slice(0, state.salesMonths.length).map((v) => fmtNum(v)).join(' / ')
+                const salesBreakdown = state.salesMonths.length
+                  ? state.salesMonths.map((_, idx) => fmtNum(it.salesByMonth[idx] || 0)).join(' / ')
                   : '-';
 
                 return `
                   <tr class="hover:bg-[#F4FAFD] transition-colors">
-                    <td class="sticky-col py-3.5 px-4">
+                    <td class="sticky-col py-3.5 px-4 align-top">
                       <div class="font-medium text-[var(--ink)]">${esc(it.name)}</div>
-                      <div class="text-[11px] text-[var(--ink-secondary)] mt-0.5">${esc(it.satuan)}${it.harga > 0 ? ', ' + fmtRp(it.harga) : ''}</div>
-                      ${it.flags.length ? `<div class="flex flex-wrap gap-1 mt-1.5">${it.flags.map((f) => `<span class="px-2 py-0.5 rounded-full text-[10px] font-medium" style="background:${f.bg};color:${f.text};">${f.label}</span>`).join('')}</div>` : ''}
+                      <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-[var(--ink-secondary)] mt-0.5">
+                        ${it.kode ? `<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[var(--canvas)] border border-[var(--hairline)] text-[var(--ink)]">${esc(it.kode)}</span>` : ''}
+                        <span class="px-1.5 py-0.5 rounded text-[10px] font-medium ${it.jenis === 'Obat' ? 'bg-[var(--info-bg)] text-[var(--info-text)]' : 'bg-[var(--surface-tint)] text-[var(--ink-secondary)]'}">${esc(it.jenis)}</span>
+                        <span>${esc(it.satuan)}${it.harga > 0 ? ` &middot; ${fmtRp(it.harga)}` : ''}</span>
+                      </div>
+                      ${it.flags.length ? `
+                        <div class="flex flex-wrap gap-1.5 mt-1.5">
+                          ${it.flags.map((f) => `<span class="px-2 py-0.5 rounded-full text-[10px] font-medium" style="background:${f.bg};color:${f.text};">${esc(f.label)}</span>`).join('')}
+                        </div>
+                      ` : ''}
                     </td>
-                    <td class="py-3.5 px-3 text-right tabular-nums text-[var(--ink)] whitespace-nowrap">${salesCols}</td>
-                    <td class="py-3.5 px-3 text-right tabular-nums">
-                      <div class="font-semibold text-[var(--ink)]">${fmtNum(it.avgBulanan)}</div>
-                      <div class="text-[11px] text-[var(--ink-secondary)]">${it.avgHarian.toFixed(1)}/hr</div>
-                    </td>
-                    <td class="py-3.5 px-3 text-right tabular-nums whitespace-nowrap">
-                      <div class="text-[var(--ink)]">${fmtNum(it.stokBulanLalu)} ke <span class="font-semibold">${fmtNum(it.stokDepo)}</span></div>
-                      <div class="text-[11px] font-medium ${diffColor}">${diffStr}</div>
-                    </td>
-                    <td class="py-3.5 px-3 text-center">${statusPill(it.statusStok)}</td>
-                    <td class="py-3.5 px-3 text-right tabular-nums whitespace-nowrap">
-                      <span class="text-[var(--info-text)] font-medium">+${fmtNum(it.barangMasuk)}</span> /
-                      <span class="text-[var(--ink-secondary)]">-${fmtNum(it.keluarDepo)}</span>
-                    </td>
-                    <td class="py-3.5 px-3 text-right tabular-nums font-semibold ${it.stokGudang <= 0 ? 'text-[var(--crit-text)]' : 'text-[var(--ink)]'}">
-                      ${fmtNum(it.stokGudang)}
-                    </td>
-                    <td class="py-3.5 px-3 text-center">
+                    <td class="py-3.5 px-3 align-top text-center">
                       <div class="inline-flex items-center gap-1.5">
                         <span class="px-2 py-0.5 rounded-md bg-[var(--surface-tint)] text-[var(--info-text)] font-semibold text-[11px]">${it.abc}</span>
                         <select aria-label="Kelas VEN untuk ${esc(it.name)}" onchange="updateVen('${it.key}', this.value)"
-                          class="m-input min-h-[36px] px-2 text-xs font-medium">
+                          class="m-input min-h-[34px] px-2 py-0 text-[11px] rounded-lg">
                           <option value="" ${!it.ven ? 'selected' : ''}>-</option>
                           <option value="V" ${it.ven === 'V' ? 'selected' : ''}>V</option>
                           <option value="E" ${it.ven === 'E' ? 'selected' : ''}>E</option>
@@ -1601,22 +1845,40 @@
                         </select>
                       </div>
                     </td>
-                    <td class="py-3.5 px-3 text-right tabular-nums bg-[var(--surface-tint)]/70">
-                      <div class="text-sm font-semibold text-[var(--primary-action)]">${fmtNum(it.A)}</div>
-                      ${it.A > 0 && it.stokGudang < it.A ? `<div class="text-[11px] text-[var(--warn-text)] font-medium">Ready: ${fmtNum(it.saranRealistis)}</div>` : ''}
+                    <td class="py-3.5 px-3 align-top text-right tabular-nums">
+                      <div class="font-semibold text-[var(--ink)]">${fmtNum(it.avgBulanan)}</div>
+                      <div class="text-[10px] text-[var(--ink-secondary)] mt-0.5">${salesBreakdown}${it.activeDivisor > 0 ? ` (&divide;${it.activeDivisor})` : ''}</div>
                     </td>
-                    <td class="py-3.5 px-4 text-center">
-                      ${inReq ? `
-                        <button type="button" onclick="toggleInReq('${it.key}', false)"
-                          class="btn-pill min-h-[38px] px-3.5 text-xs bg-[var(--safe-bg)] text-[var(--safe-text)] hover:bg-[var(--crit-bg)] hover:text-[var(--crit-text)]">
-                          Di Permintaan
-                        </button>
-                      ` : `
-                        <button type="button" onclick="toggleInReq('${it.key}', true)"
-                          class="btn-pill btn-tint min-h-[38px] px-3.5 text-xs">
-                          Tambah ke Permintaan
-                        </button>
-                      `}
+                    <td class="py-3.5 px-3 align-top text-right tabular-nums text-[var(--ink-secondary)]">
+                      ${fmtNum(it.stokBulanLalu)}
+                    </td>
+                    <td class="py-3.5 px-3 align-top text-right tabular-nums">
+                      <div class="font-semibold text-[var(--ink)]">${fmtNum(it.stokDepo)}</div>
+                      <div class="mt-1 flex items-center justify-end gap-1.5">
+                        <span class="text-[10px] ${diffColor}">${diffStr}</span>
+                        ${statusPill(it.statusStok)}
+                      </div>
+                    </td>
+                    <td class="py-3.5 px-3 align-top text-right tabular-nums">
+                      <div class="text-[var(--safe-text)] font-medium">+${fmtNum(it.barangMasuk)}</div>
+                      ${it.masukDari ? `<div class="text-[10px] text-[var(--ink-secondary)] max-w-[160px] truncate ml-auto" title="Masuk dari: ${esc(it.masukDari)}">dr ${esc(it.masukDari)}</div>` : ''}
+                      <div class="text-[var(--warn-text)] font-medium mt-1">-${fmtNum(it.keluarDepo)}</div>
+                      ${it.keluarKe ? `<div class="text-[10px] text-[var(--ink-secondary)] max-w-[160px] truncate ml-auto" title="Keluar ke: ${esc(it.keluarKe)}">ke ${esc(it.keluarKe)}</div>` : ''}
+                    </td>
+                    <td class="py-3.5 px-3 align-top text-right tabular-nums">
+                      <span class="font-medium ${it.stokGudang <= 0 ? 'text-[var(--crit-text)]' : (it.A > 0 && it.stokGudang < it.A ? 'text-[var(--warn-text)]' : 'text-[var(--ink)]')}">
+                        ${fmtNum(it.stokGudang)}
+                      </span>
+                    </td>
+                    <td class="py-3.5 px-3 align-top text-right tabular-nums">
+                      <div class="text-sm font-semibold ${it.A > 0 ? 'text-[var(--primary-action)]' : 'text-[var(--ink-secondary)]'}">${fmtNum(it.A)}</div>
+                      ${it.A > 0 && it.harga > 0 ? `<div class="text-[10px] text-[var(--ink-secondary)] mt-0.5">${fmtRp(it.A * it.harga)}</div>` : ''}
+                    </td>
+                    <td class="py-3.5 px-4 align-top text-right">
+                      <button type="button" onclick="toggleInReq('${it.key}', ${!inReq})"
+                        class="btn-pill min-h-[36px] px-3.5 text-xs ${inReq ? 'btn-safe' : 'btn-tint'}">
+                        ${inReq ? 'Di Daftar' : 'Masukkan'}
+                      </button>
                     </td>
                   </tr>
                 `;
@@ -1628,122 +1890,106 @@
     }
 
     function renderReqSection(itemsArg) {
-      const allItems = itemsArg || getComputedItems();
-      const itemMap = Object.fromEntries(allItems.map((i) => [i.key, i]));
+      const items = itemsArg || getComputedItems();
+      const itemMap = Object.fromEntries(items.map((i) => [i.key, i]));
       const req = state.activeRequest;
-      const reqEntries = Object.entries(req.items || {});
 
       document.getElementById('req-doc-number').value = req.docNumber || '';
-      document.getElementById('req-doc-date').value = req.docDate || new Date().toISOString().slice(0, 10);
+      document.getElementById('req-doc-date').value = req.docDate || '';
       document.getElementById('req-petugas').value = req.petugas || '';
-      document.getElementById('req-status-select').value = ['Draft', 'Disetujui', 'Dikirim ke Gudang'].includes(req.overallStatus) ? req.overallStatus : 'Draft';
+      document.getElementById('req-status-select').value = req.overallStatus || 'Draft';
       document.getElementById('req-note-combined').value = req.catatan || '';
-      document.getElementById('req-last-updated').textContent = req.updatedAt ? `(Terakhir disimpan: ${req.updatedAt})` : '';
-      document.getElementById('btn-save-req-history').disabled = reqEntries.length === 0;
+      document.getElementById('req-last-updated').textContent = req.updatedAt ? `(Terakhir diperbarui: ${req.updatedAt})` : '';
 
-      const statusBadge = (st) => {
-        const map = {
-          'Draft': 'bg-[var(--surface-tint)] text-[var(--ink-secondary)]',
-          'Disetujui': 'bg-[var(--safe-bg)] text-[var(--safe-text)]',
-          'Dikirim ke Gudang': 'bg-[var(--info-bg)] text-[var(--info-text)]'
-        };
-        return `<span class="px-3 py-1 rounded-full text-xs font-medium ${map[st] || map['Draft']}">${esc(st || 'Draft')}</span>`;
-      };
+      const entries = Object.entries(req.items || {});
+      let totalQtyDiminta = 0;
+      let totalEstimasi = 0;
+      let kendalaGudang = 0;
 
-      let totalEst = 0;
-      let overGudangCount = 0;
-      reqEntries.forEach(([key, r]) => {
-        const it = itemMap[key];
-        const qty = Number(r.qtyDiminta || 0);
-        if (it) {
-          totalEst += qty * it.harga;
-          if (qty > it.stokGudang) overGudangCount++;
-        }
+      entries.forEach(([key, r]) => {
+        const it = itemMap[key] || { stokGudang: 0, harga: 0, A: 0 };
+        const q = Number(r.qtyDiminta ?? it.A) || 0;
+        totalQtyDiminta += q;
+        totalEstimasi += q * (Number(it.harga) || 0);
+        if (q > (Number(it.stokGudang) || 0)) kendalaGudang++;
       });
 
       document.getElementById('req-summary-strip').innerHTML = `
-        <div class="m-card p-5 flex items-center justify-between gap-3">
-          <div>
-            <p class="eyebrow">Total Item Diminta</p>
-            <p class="text-2xl font-medium text-[var(--ink)] mt-1 tabular-nums">${fmtNum(reqEntries.length)}</p>
-          </div>
-          <span class="icon-badge" aria-hidden="true">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75zm0 5.25h.007v.008H3.75V12zm0 5.25h.007v.008H3.75v-.008z" /></svg>
-          </span>
+        <div class="m-card p-5">
+          <p class="eyebrow">Total Item Diminta</p>
+          <p class="text-2xl font-medium text-[var(--ink)] mt-1.5 tabular-nums">${fmtNum(entries.length)}</p>
         </div>
-        <div class="m-card p-5 flex items-center justify-between gap-3">
-          <div>
-            <p class="eyebrow">Estimasi Nilai</p>
-            <p class="text-2xl font-medium text-[var(--primary-action)] mt-1 tabular-nums">${totalEst > 0 ? fmtRp(totalEst) : '-'}</p>
-          </div>
-          <span class="icon-badge" aria-hidden="true">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375" /></svg>
-          </span>
+        <div class="m-card p-5">
+          <p class="eyebrow">Total Kuantitas</p>
+          <p class="text-2xl font-medium text-[var(--primary-action)] mt-1.5 tabular-nums">${fmtNum(totalQtyDiminta)}</p>
         </div>
-        <div class="m-card p-5 flex items-center justify-between gap-3">
-          <div>
-            <p class="eyebrow">Melebihi Stok Gudang</p>
-            <p class="text-2xl font-medium ${overGudangCount > 0 ? 'text-[var(--warn-text)]' : 'text-[var(--safe-text)]'} mt-1 tabular-nums">${fmtNum(overGudangCount)}</p>
-          </div>
-          <span class="icon-badge ${overGudangCount > 0 ? 'bg-[var(--warn-bg)] text-[var(--warn-text)]' : 'bg-[var(--safe-bg)] text-[var(--safe-text)]'}" aria-hidden="true">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" /></svg>
-          </span>
+        <div class="m-card p-5">
+          <p class="eyebrow">${totalEstimasi > 0 ? 'Estimasi Nilai Permintaan' : 'Item Melebihi Stok Gudang'}</p>
+          <p class="text-2xl font-medium ${kendalaGudang > 0 && totalEstimasi <= 0 ? 'text-[var(--warn-text)]' : 'text-[var(--ink)]'} mt-1.5 tabular-nums">
+            ${totalEstimasi > 0 ? fmtRp(totalEstimasi) : fmtNum(kendalaGudang)}
+          </p>
         </div>
       `;
 
-      const wrapper = document.getElementById('req-table-wrapper');
-      if (reqEntries.length === 0) {
-        wrapper.innerHTML = `
+      const tableWrap = document.getElementById('req-table-wrapper');
+      if (!entries.length) {
+        tableWrap.innerHTML = `
           <div class="p-12 text-center space-y-3">
             <h3 class="text-base font-medium text-[var(--ink)]">Keranjang Permintaan Masih Kosong</h3>
-            <p class="text-xs text-[var(--ink-secondary)] max-w-md mx-auto">Pilih obat dari tab Perencanaan &amp; Pantauan Stok untuk mulai menyusun lembar permintaan ke gudang.</p>
-            <button type="button" onclick="switchTab('plan')" class="btn-pill btn-primary text-xs">Buka Perencanaan &amp; Pantauan Stok</button>
+            <p class="text-xs text-[var(--ink-secondary)] max-w-md mx-auto">Pilih obat dari tab Perencanaan &amp; Pantauan Stok atau masukkan otomatis semua obat yang memiliki saran permintaan.</p>
+            <div class="flex flex-wrap justify-center gap-2.5 pt-2">
+              <button type="button" onclick="switchTab('plan')" class="btn-pill btn-tint text-xs">Buka Perencanaan Stok</button>
+              <button type="button" onclick="selectAllNeedOrder()" class="btn-pill btn-primary text-xs">Masukkan Semua Saran Otomatis</button>
+            </div>
           </div>
         `;
       } else {
-        wrapper.innerHTML = `
+        tableWrap.innerHTML = `
           <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
+            <table class="w-full text-left border-collapse text-xs">
               <thead>
-                <tr class="bg-[var(--surface-tint)] border-b border-[var(--hairline)] text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-secondary)]">
-                  <th class="sticky-col py-3.5 px-4 min-w-[200px]">Nama Obat</th>
-                  <th class="py-3.5 px-3 text-right">Stok Depo</th>
-                  <th class="py-3.5 px-3 text-right">Stok Gudang</th>
-                  <th class="py-3.5 px-3 text-right">Saran (A)</th>
-                  <th class="py-3.5 px-3 text-center">Jumlah Diminta</th>
-                  <th class="py-3.5 px-3 min-w-[220px]">Keterangan / Catatan Item</th>
-                  <th class="py-3.5 px-4 text-center">Hapus</th>
+                <tr class="bg-[var(--surface-tint)] border-b border-[var(--hairline)] text-[var(--ink-secondary)]">
+                  <th class="py-3.5 px-4 font-semibold w-10">No</th>
+                  <th class="py-3.5 px-3 font-semibold min-w-[200px]">Nama Obat</th>
+                  <th class="py-3.5 px-3 font-semibold text-right whitespace-nowrap">Stok Depo</th>
+                  <th class="py-3.5 px-3 font-semibold text-right whitespace-nowrap">Stok Gudang</th>
+                  <th class="py-3.5 px-3 font-semibold text-right whitespace-nowrap">Saran (A)</th>
+                  <th class="py-3.5 px-3 font-semibold text-right whitespace-nowrap min-w-[130px]">Jumlah Diminta</th>
+                  <th class="py-3.5 px-3 font-semibold min-w-[180px]">Keterangan Item</th>
+                  <th class="py-3.5 px-4 font-semibold text-right">Hapus</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-[var(--hairline)] text-xs">
-                ${reqEntries.map(([key, r]) => {
+              <tbody class="divide-y divide-[var(--hairline)]">
+                ${entries.map(([key, r], idx) => {
                   const it = itemMap[key] || { name: r.name || key, satuan: r.satuan || 'Unit', stokDepo: 0, stokGudang: 0, A: 0 };
-                  const qtyDim = r.qtyDiminta ?? it.A;
-                  const overGudang = qtyDim > it.stokGudang;
+                  const qty = r.qtyDiminta ?? it.A;
+                  const overGudang = Number(qty) > Number(it.stokGudang);
                   return `
-                    <tr class="hover:bg-[#F4FAFD]">
-                      <td class="sticky-col py-3.5 px-4">
+                    <tr class="hover:bg-[#F4FAFD] transition-colors">
+                      <td class="py-3 px-4 tabular-nums text-[var(--ink-secondary)]">${idx + 1}</td>
+                      <td class="py-3 px-3">
                         <div class="font-medium text-[var(--ink)]">${esc(it.name)}</div>
                         <div class="text-[11px] text-[var(--ink-secondary)]">${esc(it.satuan)}</div>
-                        ${overGudang ? '<span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-[var(--warn-bg)] text-[var(--warn-text)]">Melebihi stok gudang</span>' : ''}
                       </td>
-                      <td class="py-3.5 px-3 text-right tabular-nums">${fmtNum(it.stokDepo)}</td>
-                      <td class="py-3.5 px-3 text-right tabular-nums font-semibold ${it.stokGudang <= 0 ? 'text-[var(--crit-text)]' : 'text-[var(--ink)]'}">${fmtNum(it.stokGudang)}</td>
-                      <td class="py-3.5 px-3 text-right tabular-nums font-semibold text-[var(--primary-action)]">${fmtNum(it.A)}</td>
-                      <td class="py-3.5 px-3 text-center">
-                        <input type="number" min="0" aria-label="Jumlah diminta untuk ${esc(it.name)}" value="${qtyDim}"
+                      <td class="py-3 px-3 text-right tabular-nums">${fmtNum(it.stokDepo)}</td>
+                      <td class="py-3 px-3 text-right tabular-nums">
+                        <span class="font-medium ${overGudang ? 'text-[var(--warn-text)]' : 'text-[var(--ink)]'}">${fmtNum(it.stokGudang)}</span>
+                        ${overGudang ? '<div class="text-[10px] text-[var(--warn-text)]">Melebihi gudang</div>' : ''}
+                      </td>
+                      <td class="py-3 px-3 text-right tabular-nums text-[var(--ink-secondary)]">${fmtNum(it.A)}</td>
+                      <td class="py-3 px-3 text-right">
+                        <input type="number" min="0" value="${qty}" aria-label="Jumlah diminta untuk ${esc(it.name)}"
                           onchange="updateReqItem('${key}', 'qtyDiminta', Math.max(0, Number(this.value) || 0))"
-                          class="m-input w-24 text-center font-medium tabular-nums" />
+                          class="m-input min-h-[38px] w-28 text-right tabular-nums font-semibold" />
                       </td>
-                      <td class="py-3.5 px-3">
-                        <input type="text" aria-label="Catatan item ${esc(it.name)}" value="${esc(r.catatan || '')}" placeholder="Catatan pembulatan / kemasan..."
+                      <td class="py-3 px-3">
+                        <input type="text" value="${esc(r.catatan || '')}" placeholder="Catatan item..." aria-label="Keterangan untuk ${esc(it.name)}"
                           onchange="updateReqItem('${key}', 'catatan', this.value)"
-                          class="m-input w-full text-xs" />
+                          class="m-input min-h-[38px] w-full text-xs" />
                       </td>
-                      <td class="py-3.5 px-4 text-center">
-                        <button type="button" onclick="toggleInReq('${key}', false)" class="btn-pill btn-danger-tint min-h-[38px] px-3.5 text-xs">
-                          Hapus
-                        </button>
+                      <td class="py-3 px-4 text-right">
+                        <button type="button" onclick="toggleInReq('${key}', false)" aria-label="Hapus ${esc(it.name)} dari permintaan"
+                          class="btn-pill btn-danger-tint min-h-[36px] px-3 text-xs">Hapus</button>
                       </td>
                     </tr>
                   `;
@@ -1754,42 +2000,159 @@
         `;
       }
 
-      // Render History List
       const histEl = document.getElementById('req-history-list');
       if (!state.requestHistory.length) {
         histEl.innerHTML = `<p class="text-xs text-[var(--ink-secondary)]">Belum ada riwayat permintaan yang disimpan.</p>`;
       } else {
-        histEl.innerHTML = state.requestHistory.map((h) => `
-          <div class="rounded-xl border border-[var(--hairline)] bg-[var(--canvas)] px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
-            <div class="space-y-0.5">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="font-semibold text-[var(--ink)]">${esc(h.docNumber || 'Tanpa Nomor')}</span>
-                ${statusBadge(h.overallStatus)}
+        histEl.innerHTML = state.requestHistory.map((h) => {
+          const itemCount = Object.keys(h.items || {}).length;
+          const badgeStyle = h.overallStatus === 'Disetujui'
+            ? 'bg-[var(--safe-bg)] text-[var(--safe-text)]'
+            : (h.overallStatus === 'Dikirim ke Gudang' ? 'bg-[var(--info-bg)] text-[var(--info-text)]' : 'bg-[var(--surface-tint)] text-[var(--ink-secondary)]');
+          return `
+            <div class="rounded-xl border border-[var(--hairline)] bg-[var(--canvas)] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-sm font-semibold text-[var(--ink)]">${esc(h.docNumber || 'Tanpa Nomor')}</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium ${badgeStyle}">${esc(h.overallStatus || 'Draft')}</span>
+                </div>
+                <div class="text-xs text-[var(--ink-secondary)] mt-0.5">
+                  Tanggal: ${esc(h.docDate || '-')} &middot; ${fmtNum(itemCount)} item &middot; Diperbarui: ${esc(h.updatedAt || '-')}
+                </div>
               </div>
-              <p class="text-[var(--ink-secondary)]">
-                Tanggal: ${esc(h.docDate || '-')} | Petugas: ${esc(h.petugas || '-')} | ${fmtNum(Object.keys(h.items || {}).length)} item | Diperbarui: ${esc(h.updatedAt || '-')}
-              </p>
+              <button type="button" onclick="loadHistoryRequest('${esc(h.id)}')" class="btn-pill btn-tint min-h-[36px] px-4 text-xs">
+                Buka Dokumen
+              </button>
             </div>
-            <button type="button" onclick="loadHistoryRequest('${esc(h.id)}')" class="btn-pill btn-tint min-h-[38px] px-4 text-xs">
-              Buka Dokumen
-            </button>
-          </div>
-        `).join('');
+          `;
+        }).join('');
       }
     }
 
-    // ---------- 8. EXCEL UPLOAD & AUTO-MAPPING ----------
-    function autoDetectHeader(headers, hints) {
+    // ---------- 8. EXCEL UPLOAD & SMART AUTO-MAPPING ----------
+    function columnHasData(rows, colName) {
+      if (!rows || !rows.length || !colName) return true;
+      const sample = rows.slice(0, 60);
+      return sample.some((r) => String(r[colName] ?? '').trim() !== '');
+    }
+
+    function autoDetectHeader(headers, hints, rows = null, isNumeric = false) {
       const low = headers.map((h) => ({ orig: h, l: h.toLowerCase().trim() }));
+      const candidates = [];
+
       for (const hint of hints) {
         const exact = low.find((x) => x.l === hint);
-        if (exact) return exact.orig;
+        if (exact && !candidates.includes(exact.orig)) candidates.push(exact.orig);
       }
       for (const hint of hints) {
         const part = low.find((x) => x.l.includes(hint));
-        if (part) return part.orig;
+        if (part && !candidates.includes(part.orig)) candidates.push(part.orig);
+      }
+
+      // Prefer the first matched column that actually has values (e.g., skips empty FISIK and picks AKHIR)
+      if (rows && rows.length && candidates.length) {
+        const populated = candidates.find((c) => columnHasData(rows, c));
+        if (populated) return populated;
+      }
+      if (candidates.length) return candidates[0];
+
+      // Smart fallback for numeric stock columns with custom depo names (e.g., "Depo RI")
+      if (isNumeric && rows && rows.length) {
+        const skipNames = ['no', 'id', 'id barang', 'kode', 'kode barang', 'harga', 'exp', 'expired', 'tanggal', 'selisih', 'nominal'];
+        for (const h of headers) {
+          const hl = h.toLowerCase().trim();
+          if (skipNames.some((s) => hl === s || hl.startsWith(s + ' '))) continue;
+          const sampleVals = rows.slice(0, 30).map((r) => String(r[h] ?? '').trim()).filter(Boolean);
+          if (sampleVals.length && sampleVals.every((v) => /^-?[0-9.,\s]+$/.test(v))) {
+            return h;
+          }
+        }
       }
       return '';
+    }
+
+    function detectPeriodMonthLabel(matrix) {
+      const monthsId = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+      for (let i = 0; i < Math.min(matrix.length, 6); i++) {
+        const line = (matrix[i] || []).map((c) => String(c ?? '')).join(' ');
+        // Match dd-mm-yyyy or dd/mm/yyyy (e.g., Periode 01-11-2026 - 30-11-2026)
+        const m = line.match(/\b\d{1,2}[-/](\d{1,2})[-/](20\d{2})\b/);
+        if (m) {
+          const monIdx = parseInt(m[1], 10) - 1;
+          if (monIdx >= 0 && monIdx < 12) return `${monthsId[monIdx]} ${m[2]}`;
+        }
+      }
+      return '';
+    }
+
+    function extractSheetMatrix(wb, sheetName) {
+      const ws = wb.Sheets[sheetName];
+      if (!ws) return [];
+      return XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: true });
+    }
+
+    function detectBestHeaderRow(matrix) {
+      const scanLimit = Math.min(matrix.length, 25);
+      const keywords = ['nama', 'obat', 'barang', 'item', 'kode', 'satuan', 'jumlah', 'qty', 'stok', 'so', 'harga', 'asal', 'tujuan', 'masuk', 'keluar', 'batch', 'expired', 'real', 'fisik'];
+      let bestIdx = 0;
+      let bestScore = -1;
+
+      for (let i = 0; i < scanLimit; i++) {
+        const row = matrix[i] || [];
+        const nonEmpty = row.filter((c) => String(c ?? '').trim() !== '');
+        if (nonEmpty.length < 2) continue;
+
+        let score = nonEmpty.length;
+        nonEmpty.forEach((cell) => {
+          const low = String(cell).toLowerCase().trim();
+          if (keywords.some((k) => low.includes(k))) score += 5;
+        });
+
+        if (score > bestScore) {
+          bestScore = score;
+          bestIdx = i;
+        }
+      }
+      return bestIdx;
+    }
+
+    function buildRowsFromMatrix(matrix, headerRowIdx) {
+      const rawHeaders = matrix[headerRowIdx] || [];
+      const seen = {};
+      const headers = [];
+      const colIndexes = [];
+
+      rawHeaders.forEach((cell, cIdx) => {
+        let h = String(cell ?? '').replace(/\s+/g, ' ').trim();
+        if (!h) {
+          // Check if column actually has data below before assigning generic name
+          const hasDataBelow = matrix.slice(headerRowIdx + 1, headerRowIdx + 15).some((r) => String(r?.[cIdx] ?? '').trim() !== '');
+          if (!hasDataBelow) return;
+          h = `Kolom ${cIdx + 1}`;
+        }
+        if (seen[h]) {
+          seen[h]++;
+          h = `${h} (${seen[h]})`;
+        } else {
+          seen[h] = 1;
+        }
+        headers.push(h);
+        colIndexes.push(cIdx);
+      });
+
+      const rows = [];
+      for (let r = headerRowIdx + 1; r < matrix.length; r++) {
+        const rowArr = matrix[r] || [];
+        const obj = {};
+        let hasAny = false;
+        headers.forEach((h, i) => {
+          const val = rowArr[colIndexes[i]] ?? '';
+          if (String(val).trim() !== '') hasAny = true;
+          obj[h] = val;
+        });
+        if (hasAny) rows.push(obj);
+      }
+      return { headers, rows };
     }
 
     function readExcelFile(file, callback) {
@@ -1802,16 +2165,34 @@
       const reader = new FileReader();
       reader.onload = (e) => {
         try {
-          const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
-          const ws = wb.Sheets[wb.SheetNames[0]];
-          const rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
-          if (!rows.length) {
+          const u8 = new Uint8Array(e.target.result);
+          let wb = null;
+
+          // Detect SIMRS HTML-based .xls exports
+          const headText = new TextDecoder('utf-8', { fatal: false }).decode(u8.slice(0, 512)).trim().toLowerCase();
+          if (headText.startsWith('<html') || headText.startsWith('<!doctype') || headText.includes('<table')) {
+            const fullHtml = new TextDecoder('utf-8', { fatal: false }).decode(u8);
+            wb = XLSX.read(fullHtml, { type: 'string' });
+          } else {
+            wb = XLSX.read(u8, { type: 'array' });
+          }
+
+          if (!wb || !wb.SheetNames || !wb.SheetNames.length) {
             setSyncStatus(storageMode);
-            showInlineError('File Excel/CSV kosong. Pastikan baris pertama berisi nama kolom.');
+            showInlineError('File Excel tidak memiliki sheet yang bisa dibaca.');
             return;
           }
+
+          const firstSheet = wb.SheetNames[0];
+          const matrix = extractSheetMatrix(wb, firstSheet);
+          if (!matrix.length) {
+            setSyncStatus(storageMode);
+            showInlineError('File Excel/CSV kosong. Pastikan ada tabel data di dalam sheet.');
+            return;
+          }
+
           setSyncStatus(storageMode);
-          callback(Object.keys(rows[0]), rows);
+          callback(wb, firstSheet);
         } catch (err) {
           console.error(err);
           setSyncStatus(storageMode);
@@ -1828,13 +2209,29 @@
       lastModalTrigger = triggerEl || document.activeElement;
 
       const labelInput = document.getElementById('sales-month-label').value.trim();
-      const label = targetSlot === 'auto'
-        ? (labelInput || getDefaultMonthLabel())
-        : (state.salesMonths[targetSlot]?.label || labelInput || getDefaultMonthLabel());
 
-      readExcelFile(file, (headers, rows) => {
-        state.pendingUpload = { type: 'sales', targetSlot, label, fileName: file.name, headers, rows };
-        openMappingModal(`Penjualan: ${label}`, SALES_FIELDS, headers, rows, targetSlot === 'auto' && state.salesMonths.length >= 3);
+      readExcelFile(file, (wb, sheetName) => {
+        const matrix = extractSheetMatrix(wb, sheetName);
+        const headerRowIdx = detectBestHeaderRow(matrix);
+        const detectedPeriod = detectPeriodMonthLabel(matrix);
+        const defaultNow = getDefaultMonthLabel();
+        const label = targetSlot === 'auto'
+          ? (detectedPeriod && (!labelInput || labelInput === defaultNow) ? detectedPeriod : (labelInput || defaultNow))
+          : (state.salesMonths[targetSlot]?.label || detectedPeriod || labelInput || defaultNow);
+
+        state.pendingUpload = {
+          type: 'sales',
+          targetSlot,
+          label,
+          fileName: file.name,
+          wb,
+          sheetName,
+          matrix,
+          headerRowIdx,
+          mutasiMode: 'columns',
+          showFifoWarn: targetSlot === 'auto' && state.salesMonths.length >= 3
+        };
+        openMappingModal(`Penjualan: ${label}`);
       });
     };
 
@@ -1844,33 +2241,114 @@
       if (!file) return;
       lastModalTrigger = triggerEl || document.activeElement;
       const slot = OTHER_SLOTS.find((s) => s.key === slotKey);
-      readExcelFile(file, (headers, rows) => {
-        state.pendingUpload = { type: 'other', slotKey, fileName: file.name, headers, rows };
-        openMappingModal(slot.title, slot.fields, headers, rows, false);
+      readExcelFile(file, (wb, sheetName) => {
+        const matrix = extractSheetMatrix(wb, sheetName);
+        const headerRowIdx = detectBestHeaderRow(matrix);
+        const { headers, rows } = buildRowsFromMatrix(matrix, headerRowIdx);
+
+        // Auto-detect if mutasi file is a Distribution Report (has TIPE or PENGIRIM/PENERIMA)
+        let mutasiMode = 'columns';
+        if (slotKey === 'mutasi') {
+          const hasTipe = !!autoDetectHeader(headers, slot.distFields[1].hints, rows);
+          const hasAsal = !!autoDetectHeader(headers, slot.distFields[2].hints, rows);
+          const hasTujuan = !!autoDetectHeader(headers, slot.distFields[3].hints, rows);
+          if (hasTipe || hasAsal || hasTujuan) mutasiMode = 'distribusi';
+        }
+
+        state.pendingUpload = {
+          type: 'other',
+          slotKey,
+          fileName: file.name,
+          wb,
+          sheetName,
+          matrix,
+          headerRowIdx,
+          mutasiMode,
+          showFifoWarn: false
+        };
+        openMappingModal(slot.title);
       });
     };
 
-    function openMappingModal(title, fields, headers, rows, showFifoWarn) {
+    function openMappingModal(title) {
+      const p = state.pendingUpload;
       document.getElementById('mapping-title').textContent = `Pemetaan Kolom: ${title}`;
-      document.getElementById('mapping-subtitle').textContent = `${fmtNum(rows.length)} baris terdeteksi. Periksa kecocokan kolom sebelum menyimpan.`;
+
+      // Populate Sheet selector
+      const sheetSel = document.getElementById('mapping-sheet-select');
+      sheetSel.innerHTML = p.wb.SheetNames.map((s) => `<option value="${esc(s)}" ${s === p.sheetName ? 'selected' : ''}>${esc(s)}</option>`).join('');
+
+      // Populate saved unit keyword for distribution mode
+      const savedUnit = localStorage.getItem('farmaplan_my_unit_keyword') || '';
+      const unitInput = document.getElementById('mapping-my-unit');
+      if (unitInput && !unitInput.value) unitInput.value = savedUnit;
+
+      renderMappingModalBody();
+
+      const modal = document.getElementById('modal-mapping');
+      modal.classList.remove('hidden');
+      modal.querySelector('select, button')?.focus();
+    }
+
+    function renderMappingModalBody() {
+      const p = state.pendingUpload;
+      if (!p) return;
+
+      // Populate Header Row selector (rows 1 to min(25, total))
+      const maxScan = Math.min(p.matrix.length, 25);
+      const headerSel = document.getElementById('mapping-header-row');
+      headerSel.innerHTML = Array.from({ length: maxScan }, (_, idx) => {
+        const previewCells = (p.matrix[idx] || []).map((c) => String(c ?? '').trim()).filter(Boolean).slice(0, 4).join(' | ');
+        return `<option value="${idx}" ${idx === p.headerRowIdx ? 'selected' : ''}>Baris ${idx + 1}: ${esc(previewCells.slice(0, 55) || '(Kosong)')}</option>`;
+      }).join('');
+
+      const { headers, rows } = buildRowsFromMatrix(p.matrix, p.headerRowIdx);
+      p.headers = headers;
+      p.rows = rows;
+
+      document.getElementById('mapping-subtitle').textContent = `${fmtNum(rows.length)} baris data terdeteksi pada sheet "${p.sheetName}" (Header di Baris ${p.headerRowIdx + 1}).`;
+
+      // Distribution mode UI toggle
+      const distWrap = document.getElementById('mapping-dist-mode-wrap');
+      const unitWrap = document.getElementById('mapping-my-unit-wrap');
+      if (p.type === 'other' && p.slotKey === 'mutasi') {
+        distWrap.classList.remove('hidden');
+        const isDist = p.mutasiMode === 'distribusi';
+        unitWrap.classList.toggle('hidden', !isDist);
+        document.getElementById('btn-mutasi-mode-dist').className = isDist
+          ? 'px-3 py-1 rounded-full text-[11px] font-medium bg-[var(--primary-action)] text-white'
+          : 'px-3 py-1 rounded-full text-[11px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)]';
+        document.getElementById('btn-mutasi-mode-col').className = !isDist
+          ? 'px-3 py-1 rounded-full text-[11px] font-medium bg-[var(--primary-action)] text-white'
+          : 'px-3 py-1 rounded-full text-[11px] font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)]';
+      } else {
+        distWrap.classList.add('hidden');
+      }
 
       const fifoNote = document.getElementById('mapping-fifo-note');
-      if (showFifoWarn) {
+      if (p.showFifoWarn) {
         fifoNote.classList.remove('hidden');
         fifoNote.innerHTML = `
           <div class="font-semibold">Pratinjau Rolling FIFO (3 Bulan Penuh):</div>
-          <p>Slot 1 (<strong>${esc(state.salesMonths[0].label)}</strong>) akan dihapus. Slot 2 (<strong>${esc(state.salesMonths[1].label)}</strong>) bergeser ke Slot 1, Slot 3 (<strong>${esc(state.salesMonths[2].label)}</strong>) bergeser ke Slot 2, dan <strong>${esc(state.pendingUpload.label)}</strong> masuk ke Slot 3.</p>
+          <p>Slot 1 (<strong>${esc(state.salesMonths[0].label)}</strong>) akan dihapus. Slot 2 (<strong>${esc(state.salesMonths[1].label)}</strong>) bergeser ke Slot 1, Slot 3 (<strong>${esc(state.salesMonths[2].label)}</strong>) bergeser ke Slot 2, dan <strong>${esc(p.label)}</strong> masuk ke Slot 3.</p>
         `;
       } else {
         fifoNote.classList.add('hidden');
       }
 
+      const slotObj = p.type === 'sales' ? null : OTHER_SLOTS.find((s) => s.key === p.slotKey);
+      const fields = p.type === 'sales'
+        ? SALES_FIELDS
+        : (p.slotKey === 'mutasi' && p.mutasiMode === 'distribusi' ? slotObj.distFields : slotObj.fields);
+
+      let detectedPriceHeader = '';
       document.getElementById('mapping-fields').innerHTML = fields.map((f) => {
-        const det = autoDetectHeader(headers, f.hints);
+        const det = autoDetectHeader(headers, f.hints, rows, !!f.isNumeric);
+        if (p.type === 'sales' && f.id === 'harga') detectedPriceHeader = det;
         return `
           <div>
             <label for="map-sel-${f.id}" class="block text-xs font-medium text-[var(--ink)] mb-1">${f.label}</label>
-            <select id="map-sel-${f.id}" class="m-input w-full text-xs">
+            <select id="map-sel-${f.id}" onchange="updateDistPreview()" class="m-input w-full min-h-[40px] text-xs">
               <option value="">(Tidak Dipetakan)</option>
               ${headers.map((h) => `<option value="${esc(h)}" ${h === det ? 'selected' : ''}>${esc(h)}</option>`).join('')}
             </select>
@@ -1878,17 +2356,119 @@
         `;
       }).join('');
 
-      const sampleStr = JSON.stringify(rows[0]);
-      document.getElementById('mapping-preview').innerHTML = `<strong>Contoh baris 1:</strong> ${esc(sampleStr.slice(0, 220))}${sampleStr.length > 220 ? '...' : ''}`;
-      const modal = document.getElementById('modal-mapping');
-      modal.classList.remove('hidden');
-      modal.querySelector('select, button')?.focus();
+      // Toggle "Price is Total Value" checkbox for Sales reports (auto-checked for HARGA POKOK / PENJUALAN KOTOR / TOTAL)
+      const priceWrap = document.getElementById('mapping-sales-price-wrap');
+      const priceChk = document.getElementById('mapping-price-is-total');
+      if (p.type === 'sales') {
+        priceWrap.classList.remove('hidden');
+        const lowP = detectedPriceHeader.toLowerCase();
+        priceChk.checked = lowP.includes('pokok') || lowP.includes('kotor') || lowP.includes('total') || lowP.includes('nominal');
+      } else {
+        priceWrap.classList.add('hidden');
+      }
+
+      updateDistPreview();
+
+      // Mini preview table (first 3 data rows, first 6 columns)
+      const prevCols = headers.slice(0, 6);
+      const prevRows = rows.slice(0, 3);
+      if (!prevCols.length || !prevRows.length) {
+        document.getElementById('mapping-preview').innerHTML = `<span class="text-[var(--warn-text)]">Belum ada baris data terdeteksi di bawah Baris ${p.headerRowIdx + 1}. Coba ubah pilihan Baris Judul Kolom di atas.</span>`;
+      } else {
+        document.getElementById('mapping-preview').innerHTML = `
+          <div class="font-semibold text-[var(--ink)] mb-1.5">Pratinjau 3 Baris Data Pertama:</div>
+          <table class="w-full text-left border-collapse text-[11px]">
+            <thead>
+              <tr class="border-b border-[var(--hairline)] text-[var(--ink)]">
+                ${prevCols.map((h) => `<th class="py-1 pr-3 font-semibold whitespace-nowrap">${esc(h)}</th>`).join('')}
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--hairline)]">
+              ${prevRows.map((r) => `<tr>${prevCols.map((h) => `<td class="py-1 pr-3 whitespace-nowrap">${esc(String(r[h] ?? '').slice(0, 32))}</td>`).join('')}</tr>`).join('')}
+            </tbody>
+          </table>
+        `;
+      }
     }
+
+    window.updateDistPreview = function () {
+      const p = state.pendingUpload;
+      const distSummary = document.getElementById('mapping-dist-summary');
+      if (!p || !distSummary) return;
+
+      if (p.type === 'other' && p.slotKey === 'mutasi' && p.mutasiMode === 'distribusi') {
+        const tipeCol = document.getElementById('map-sel-tipe')?.value || '';
+        const asalCol = document.getElementById('map-sel-asal')?.value || '';
+        const tujuanCol = document.getElementById('map-sel-tujuan')?.value || '';
+        const qtyCol = document.getElementById('map-sel-qty')?.value || '';
+        const nameCol = document.getElementById('map-sel-name')?.value || '';
+        const myUnitKw = (document.getElementById('mapping-my-unit')?.value || '').trim().toLowerCase();
+
+        let lTipe = '', lAsal = '', lTujuan = '';
+        let rMasuk = 0, qMasuk = 0, rKeluar = 0, qKeluar = 0;
+        const unitSet = new Set();
+
+        for (const r of (p.rows || [])) {
+          const cT = tipeCol ? String(r[tipeCol] || '').trim().toLowerCase() : '';
+          const cA = asalCol ? String(r[asalCol] || '').trim() : '';
+          const cJ = tujuanCol ? String(r[tujuanCol] || '').trim() : '';
+          if (cT) lTipe = cT;
+          if (cA) { lAsal = cA.toLowerCase(); unitSet.add(cA); }
+          if (cJ) { lTujuan = cJ.toLowerCase(); unitSet.add(cJ); }
+          const rn = nameCol ? String(r[nameCol] || '').trim() : '';
+          if (isSummaryRow(rn)) continue;
+          const qv = qtyCol ? parseNum(r[qtyCol]) : 0;
+          if (tipeCol && lTipe) {
+            if (lTipe.includes('masuk')) { rMasuk++; qMasuk += qv; }
+            else if (lTipe.includes('keluar')) { rKeluar++; qKeluar += qv; }
+          } else if (myUnitKw) {
+            if (lTujuan.includes(myUnitKw)) { rMasuk++; qMasuk += qv; }
+            else if (lAsal.includes(myUnitKw)) { rKeluar++; qKeluar += qv; }
+          } else {
+            if (lAsal.includes('gudang')) { rMasuk++; qMasuk += qv; }
+            else { rKeluar++; qKeluar += qv; }
+          }
+        }
+        distSummary.classList.remove('hidden');
+        distSummary.innerHTML = `
+          <div class="font-semibold">Deteksi Distribusi Otomatis (termasuk baris lanjutan Medify):</div>
+          <div><strong>Barang Masuk:</strong> ${fmtNum(rMasuk)} baris (+${fmtNum(qMasuk)} unit) &middot; <strong>Mutasi Keluar:</strong> ${fmtNum(rKeluar)} baris (-${fmtNum(qKeluar)} unit)</div>
+          ${unitSet.size ? `<div class="text-[11px] opacity-90">Unit terdeteksi: ${esc(Array.from(unitSet).slice(0, 6).join(', '))}</div>` : ''}
+        `;
+      } else {
+        distSummary.classList.add('hidden');
+      }
+    };
+
+    window.onMappingSheetChange = function () {
+      const p = state.pendingUpload;
+      if (!p) return;
+      p.sheetName = document.getElementById('mapping-sheet-select').value;
+      p.matrix = extractSheetMatrix(p.wb, p.sheetName);
+      p.headerRowIdx = detectBestHeaderRow(p.matrix);
+      renderMappingModalBody();
+    };
+
+    window.onMappingHeaderRowChange = function () {
+      const p = state.pendingUpload;
+      if (!p) return;
+      p.headerRowIdx = Number(document.getElementById('mapping-header-row').value) || 0;
+      renderMappingModalBody();
+    };
+
+    window.onMutasiModeChange = function (mode) {
+      const p = state.pendingUpload;
+      if (!p) return;
+      p.mutasiMode = mode;
+      renderMappingModalBody();
+    };
 
     window.confirmMappingAndSave = async function () {
       if (!state.pendingUpload) return;
       const p = state.pendingUpload;
-      const fields = p.type === 'sales' ? SALES_FIELDS : OTHER_SLOTS.find((s) => s.key === p.slotKey).fields;
+      const slotObj = p.type === 'sales' ? null : OTHER_SLOTS.find((s) => s.key === p.slotKey);
+      const isDistMode = p.type === 'other' && p.slotKey === 'mutasi' && p.mutasiMode === 'distribusi';
+      const fields = p.type === 'sales' ? SALES_FIELDS : (isDistMode ? slotObj.distFields : slotObj.fields);
 
       const mapping = {};
       for (const f of fields) {
@@ -1900,6 +2480,12 @@
         mapping[f.id] = val;
       }
 
+      let myUnitKeyword = '';
+      if (isDistMode) {
+        myUnitKeyword = (document.getElementById('mapping-my-unit')?.value || '').trim().toLowerCase();
+        if (myUnitKeyword) localStorage.setItem('farmaplan_my_unit_keyword', document.getElementById('mapping-my-unit').value.trim());
+      }
+
       closeModal('modal-mapping');
       setSyncStatus('saving', 'Menyimpan Data...');
 
@@ -1909,17 +2495,40 @@
         if (p.type === 'sales') {
           const items = {};
           let totalQty = 0;
+          const priceIsTotal = !!document.getElementById('mapping-price-is-total')?.checked;
+
           for (const r of p.rows) {
             const rawName = String(r[mapping.name] || '').trim();
-            if (!rawName) continue;
+            const rawKode = mapping.kode ? normalizeCode(r[mapping.kode]) : '';
+            if (isSummaryRow(rawName, rawKode)) continue;
             const key = normalizeKey(rawName);
-            const qty = parseNum(r[mapping.qty]);
-            totalQty += qty;
+            const rawJenis = mapping.jenis ? String(r[mapping.jenis] || '').trim() : '';
+            const rawQty = parseNum(r[mapping.qty]);
+            const returQty = mapping.qtyRetur ? parseNum(r[mapping.qtyRetur]) : 0;
+            const netQty = Math.max(0, rawQty - returQty);
+            totalQty += netQty;
+
             if (!items[key]) {
-              items[key] = { name: rawName, satuan: mapping.satuan ? String(r[mapping.satuan] || '').trim() : '', qty: 0, harga: 0 };
+              items[key] = {
+                kode: rawKode,
+                name: rawName,
+                jenis: rawJenis,
+                satuan: mapping.satuan ? String(r[mapping.satuan] || '').trim() : '',
+                qty: 0,
+                harga: 0
+              };
+            } else {
+              if (rawKode && !items[key].kode) items[key].kode = rawKode;
+              if (rawJenis && !items[key].jenis) items[key].jenis = rawJenis;
             }
-            items[key].qty += qty;
-            if (mapping.harga && r[mapping.harga] !== '') items[key].harga = parseNum(r[mapping.harga]);
+            items[key].qty += netQty;
+
+            if (mapping.harga && r[mapping.harga] !== '') {
+              const rawHarga = parseNum(r[mapping.harga]);
+              if (rawHarga > 0) {
+                items[key].harga = priceIsTotal && rawQty > 0 ? (rawHarga / rawQty) : rawHarga;
+              }
+            }
           }
 
           const newMonthObj = {
@@ -1943,27 +2552,120 @@
           showToast(`Penjualan "${p.label}" berhasil disimpan (${newMonthObj.itemCount} item).`, 'success');
         } else {
           const items = {};
+          let lastTipe = '';
+          let lastAsal = '';
+          let lastTujuan = '';
+          let lastAsalRaw = '';
+          let lastTujuanRaw = '';
+          let totalMasuk = 0;
+          let totalKeluar = 0;
+
           for (const r of p.rows) {
-            const rawName = String(r[mapping.name] || '').trim();
-            if (!rawName) continue;
-            const key = normalizeKey(rawName);
-            if (p.slotKey === 'mutasi') {
-              if (!items[key]) items[key] = { name: rawName, barangMasuk: 0, keluarDepo: 0 };
-              if (mapping.barangMasuk) items[key].barangMasuk += parseNum(r[mapping.barangMasuk]);
-              if (mapping.keluarDepo) items[key].keluarDepo += parseNum(r[mapping.keluarDepo]);
-            } else {
-              if (!items[key]) items[key] = { name: rawName, satuan: mapping.satuan ? String(r[mapping.satuan] || '').trim() : '', qty: 0 };
-              items[key].qty = parseNum(r[mapping.qty]);
+            // Forward-fill TIPE, PENGIRIM, PENERIMA for grouped Medify Distribution rows
+            if (p.slotKey === 'mutasi' && isDistMode) {
+              const curTipe = mapping.tipe ? String(r[mapping.tipe] || '').trim().toLowerCase() : '';
+              const curAsalRaw = mapping.asal ? String(r[mapping.asal] || '').trim() : '';
+              const curTujuanRaw = mapping.tujuan ? String(r[mapping.tujuan] || '').trim() : '';
+              if (curTipe) lastTipe = curTipe;
+              if (curAsalRaw) { lastAsalRaw = curAsalRaw; lastAsal = curAsalRaw.toLowerCase(); }
+              if (curTujuanRaw) { lastTujuanRaw = curTujuanRaw; lastTujuan = curTujuanRaw.toLowerCase(); }
             }
+
+            const rawName = String(r[mapping.name] || '').trim();
+            const rawKode = mapping.kode ? normalizeCode(r[mapping.kode]) : '';
+            if (isSummaryRow(rawName, rawKode)) continue;
+            const key = normalizeKey(rawName);
+
+            if (p.slotKey === 'mutasi') {
+              if (!items[key]) items[key] = { name: rawName, barangMasuk: 0, keluarDepo: 0, _masukMap: {}, _keluarMap: {} };
+              if (isDistMode) {
+                const qty = parseNum(r[mapping.qty]);
+                let isMasuk = false;
+                let isKeluar = false;
+
+                if (mapping.tipe && lastTipe) {
+                  if (lastTipe.includes('masuk')) isMasuk = true;
+                  else if (lastTipe.includes('keluar')) isKeluar = true;
+                } else if (myUnitKeyword) {
+                  if (lastTujuan.includes(myUnitKeyword)) isMasuk = true;
+                  else if (lastAsal.includes(myUnitKeyword)) isKeluar = true;
+                } else {
+                  if (lastAsal.includes('gudang')) isMasuk = true;
+                  else isKeluar = true;
+                }
+
+                if (isMasuk) {
+                  items[key].barangMasuk += qty;
+                  totalMasuk += qty;
+                  const src = lastAsalRaw || 'Gudang';
+                  items[key]._masukMap[src] = (items[key]._masukMap[src] || 0) + qty;
+                } else if (isKeluar) {
+                  items[key].keluarDepo += qty;
+                  totalKeluar += qty;
+                  const dst = lastTujuanRaw || 'Depo Lain';
+                  items[key]._keluarMap[dst] = (items[key]._keluarMap[dst] || 0) + qty;
+                }
+              } else {
+                const mQty = mapping.barangMasuk ? parseNum(r[mapping.barangMasuk]) : 0;
+                const kQty = mapping.keluarDepo ? parseNum(r[mapping.keluarDepo]) : 0;
+                items[key].barangMasuk += mQty;
+                items[key].keluarDepo += kQty;
+                totalMasuk += mQty;
+                totalKeluar += kQty;
+              }
+            } else {
+              // Sum multi-batch rows automatically for Stok Opname / Depo / Gudang
+              const rawJenis = mapping.jenis ? String(r[mapping.jenis] || '').trim() : '';
+              if (!items[key]) {
+                items[key] = {
+                  kode: rawKode,
+                  name: rawName,
+                  jenis: rawJenis,
+                  satuan: mapping.satuan ? String(r[mapping.satuan] || '').trim() : '',
+                  qty: 0,
+                  harga: 0
+                };
+              } else {
+                if (rawKode && !items[key].kode) items[key].kode = rawKode;
+                if (rawJenis && !items[key].jenis) items[key].jenis = rawJenis;
+              }
+              items[key].qty += parseNum(r[mapping.qty]);
+              if (mapping.harga && r[mapping.harga] !== '') {
+                const h = parseNum(r[mapping.harga]);
+                if (h > 0) items[key].harga = h;
+              }
+            }
+          }
+
+          // Finalize compact masukDari & keluarKe strings for mutasi
+          let countMasuk = 0;
+          let countKeluar = 0;
+          if (p.slotKey === 'mutasi') {
+            Object.values(items).forEach((it) => {
+              if (it.barangMasuk > 0) countMasuk++;
+              if (it.keluarDepo > 0) countKeluar++;
+              const mEntries = Object.entries(it._masukMap || {});
+              const kEntries = Object.entries(it._keluarMap || {});
+              it.masukDari = mEntries.map(([u, q]) => `${u} (${fmtNum(q)})`).join(', ');
+              it.keluarKe = kEntries.map(([u, q]) => `${u} (${fmtNum(q)})`).join(', ');
+              delete it._masukMap;
+              delete it._keluarMap;
+            });
           }
 
           await saveDoc(p.slotKey, {
             fileName: p.fileName,
             uploadedAt: nowStr,
             itemCount: Object.keys(items).length,
+            ...(p.slotKey === 'mutasi' ? { totalMasuk, totalKeluar, countMasuk, countKeluar } : {}),
             items
           });
-          showToast(`Data berhasil disimpan (${Object.keys(items).length} item).`, 'success');
+          showToast(
+            p.slotKey === 'mutasi'
+              ? `Distribusi disimpan: ${countMasuk} item Masuk (+${fmtNum(totalMasuk)}), ${countKeluar} item Keluar (-${fmtNum(totalKeluar)}).`
+              : `Data berhasil disimpan (${Object.keys(items).length} item).`,
+            'success'
+          );
         }
 
         if (state.isSimulation) {
@@ -2230,39 +2932,116 @@
 
     window.exportPlanningExcel = function () {
       if (typeof XLSX === 'undefined') { showInlineError('Pustaka Excel masih dimuat.'); return; }
-      const items = getComputedItems();
-      if (!items.length) { showToast('Belum ada data untuk diekspor.', 'error'); return; }
-      const m0 = state.salesMonths[0]?.label || 'Penjualan Bln 1';
-      const m1 = state.salesMonths[1]?.label || 'Penjualan Bln 2';
-      const m2 = state.salesMonths[2]?.label || 'Penjualan Bln 3';
+      const allItems = getComputedItems();
+      if (!allItems.length) { showToast('Belum ada data untuk diekspor.', 'error'); return; }
+
+      // Respect active screen filters so export stays clean (e.g. Obat only & non-passive)
+      const q = (document.getElementById('plan-search')?.value || '').trim().toLowerCase();
+      const jenisF = document.getElementById('plan-filter-jenis')?.value || 'all';
+      const stokF = document.getElementById('plan-filter-stok')?.value || 'all';
+      const distF = document.getElementById('plan-filter-distribusi')?.value || 'all';
+      const gudangF = document.getElementById('plan-filter-gudang')?.value || 'all';
+      const hideInactive = !!document.getElementById('plan-hide-inactive')?.checked;
+
+      const items = allItems.filter((it) => {
+        if (hideInactive && it.avgBulanan <= 0 && it.stokDepo <= 0 && it.barangMasuk <= 0 && it.keluarDepo <= 0) return false;
+        if (q && !it.name.toLowerCase().includes(q) && !it.key.includes(q) && !(it.kode || '').toLowerCase().includes(q)) return false;
+        if (jenisF !== 'all' && it.jenis !== jenisF) return false;
+        if (stokF !== 'all' && it.statusStok !== stokF) return false;
+        if (distF === 'masuk' && it.barangMasuk <= 0) return false;
+        if (distF === 'keluar' && it.keluarDepo <= 0) return false;
+        if (gudangF.startsWith('ABC:')) {
+          if (it.abc !== gudangF.split(':')[1]) return false;
+        } else if (gudangF.startsWith('VEN:')) {
+          if (it.ven !== gudangF.split(':')[1]) return false;
+        } else if (gudangF !== 'all' && it.gudangStatus !== gudangF) {
+          return false;
+        }
+        return true;
+      });
+
+      if (!items.length) { showToast('Tidak ada item pada filter saat ini untuk diekspor.', 'error'); return; }
+
+      // Determine SO Bulan Lalu header label from uploaded filename (e.g. "SO OKTOBER")
+      let soLabel = 'SO BULAN LALU';
+      const soFile = String(state.stok_lalu?.fileName || '').toUpperCase();
+      const mMonth = soFile.match(/(JANUARI|FEBRUARI|MARET|APRIL|MEI|JUNI|JULI|AGUSTUS|SEPTEMBER|OKTOBER|NOVEMBER|DESEMBER)/);
+      if (mMonth) soLabel = `SO ${mMonth[1]}`;
+
+      const bufferMult = 1 + ((Number(state.settings.bufferPct) || 0) / 100);
       const simPrefix = state.isSimulation ? 'DATA_SIMULASI_' : '';
 
-      const rows = items.map((it, idx) => ({
-        'No': idx + 1,
-        'Nama Obat': it.name,
-        'Satuan': it.satuan,
-        'ABC': it.abc,
-        'VEN': it.ven || '-',
-        [m0]: it.salesByMonth[0] || 0,
-        [m1]: it.salesByMonth[1] || 0,
-        [m2]: it.salesByMonth[2] || 0,
-        'Rata-rata/Bulan': Math.round(it.avgBulanan),
-        'Rata-rata/Hari': Number(it.avgHarian.toFixed(2)),
-        'Stok Bulan Lalu': it.stokBulanLalu,
-        'Stok Depo': it.stokDepo,
-        'Selisih': it.selisihBulanLalu,
-        'Status Depo': it.statusStok,
-        'Barang Masuk': it.barangMasuk,
-        'Mutasi Depo': it.keluarDepo,
-        'Stok Gudang': it.stokGudang,
-        'Saran Permintaan (A)': it.A,
-        'Harga Satuan': it.harga
-      }));
-      const ws = XLSX.utils.json_to_sheet(rows);
+      // Build exact 12-column sheet matching user's Excel format with live Excel formulas
+      const headerRow = [
+        'Row Labels',
+        'GRUP',
+        soLabel,
+        'SALE',
+        'SALE + SS',
+        'IN',
+        'OUT',
+        'BUTUH',
+        'DATANG',
+        'KURANG',
+        'STOK DEPO',
+        'STOK GUDANG'
+      ];
+
+      const aoa = [headerRow];
+      items.forEach((it) => {
+        const saleVal = Math.round(it.avgBulanan);
+        const saleSS = Math.round(saleVal * bufferMult);
+        const soVal = Math.round(it.stokBulanLalu);
+        const inVal = Math.round(it.barangMasuk);
+        const outVal = Math.round(it.keluarDepo);
+        const butuhVal = soVal - saleSS;
+        const kurangVal = butuhVal + inVal - outVal;
+        aoa.push([
+          it.name,
+          it.grupSediaan || it.jenis.toUpperCase(),
+          soVal,
+          saleVal,
+          saleSS,
+          inVal,
+          outVal,
+          butuhVal,
+          '', // DATANG (diisi manual saat barang tiba)
+          kurangVal,
+          Math.round(it.stokDepo),
+          Math.round(it.stokGudang)
+        ]);
+      });
+
+      const ws = XLSX.utils.aoa_to_sheet(aoa);
+
+      // Attach live Excel formulas for SALE + SS, BUTUH, and KURANG so editing DATANG auto-recalculates
+      for (let i = 0; i < items.length; i++) {
+        const r = i + 2;
+        ws[`E${r}`] = { t: 'n', f: `ROUND(D${r}*${bufferMult.toFixed(4)},0)`, v: aoa[i + 1][4] };
+        ws[`H${r}`] = { t: 'n', f: `C${r}-E${r}`, v: aoa[i + 1][7] };
+        ws[`J${r}`] = { t: 'n', f: `H${r}+F${r}-G${r}+I${r}`, v: aoa[i + 1][9] };
+      }
+
+      ws['!cols'] = [
+        { wch: 42 }, // Row Labels
+        { wch: 14 }, // GRUP
+        { wch: 13 }, // SO
+        { wch: 10 }, // SALE
+        { wch: 11 }, // SALE + SS
+        { wch: 9 },  // IN
+        { wch: 9 },  // OUT
+        { wch: 10 }, // BUTUH
+        { wch: 10 }, // DATANG
+        { wch: 10 }, // KURANG
+        { wch: 12 }, // STOK DEPO
+        { wch: 14 }  // STOK GUDANG
+      ];
+      ws['!autofilter'] = { ref: `A1:L${items.length + 1}` };
+
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'Perencanaan Bulanan');
       XLSX.writeFile(wb, `${simPrefix}FarmaPlan_Perencanaan_${new Date().toISOString().slice(0, 10)}.xlsx`);
-      showToast('Perencanaan bulanan berhasil diekspor.', 'success');
+      showToast(`Perencanaan (${fmtNum(items.length)} item) berhasil diekspor ke Excel.`, 'success');
     };
 
     window.exportRequestExcel = function () {
