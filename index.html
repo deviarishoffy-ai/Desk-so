@@ -489,7 +489,7 @@
             <div>
               <p class="eyebrow">Parameter Metode Konsumsi</p>
               <h2 id="heading-tab-plan" class="text-lg font-medium text-[var(--ink)] mt-0.5">Pengaturan Perhitungan Kebutuhan Obat</h2>
-              <p class="text-xs text-[var(--ink-secondary)] mt-1">Rumus: <span class="font-medium text-[var(--ink)]">A = max(0, ceil((B + C + D) - E))</span>. B = Rata-rata Harian x Periode, C = Buffer% x B, D = Lead Time x Rata-rata Harian, E = Stok Depo.</p>
+              <p class="text-xs text-[var(--ink-secondary)] mt-1">Rumus: <span class="font-medium text-[var(--ink)]">Kebutuhan = max(0, (Rata-rata + Safety Stok + Lead Time) - Stok Bulan Lalu)</span> &middot; <span class="font-medium text-[var(--primary-action)]">Saran Permintaan = max(0, Kebutuhan - Masuk + Keluar)</span>. ABC-VEN berfungsi sebagai prioritas, tidak mengubah rumus jumlah.</p>
             </div>
           </div>
           <button type="button" onclick="saveSettingsToCloud()" class="btn-pill btn-primary text-xs">
@@ -527,8 +527,8 @@
 
       <!-- Filter & Search Toolbar -->
       <div class="m-card p-5 space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
-          <div class="lg:col-span-2">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+          <div class="sm:col-span-2">
             <label for="plan-search" class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">Cari Nama atau Kode Obat</label>
             <input id="plan-search" type="text" oninput="renderPlanTable()" placeholder="Ketik nama atau kode obat..." class="m-input w-full" />
           </div>
@@ -542,6 +542,25 @@
               <option value="Lab">Lab</option>
               <option value="Obat Program">Obat Program</option>
               <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+          <div>
+            <label for="plan-filter-grup" class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">Bentuk Sediaan / Grup</label>
+            <select id="plan-filter-grup" onchange="renderPlanTable()" class="m-input w-full text-xs">
+              <option value="all">Semua Sediaan / Grup</option>
+              <option value="TABLET">TABLET</option>
+              <option value="INJEKSI">INJEKSI</option>
+              <option value="INFUS">INFUS</option>
+              <option value="SIRUP">SIRUP</option>
+              <option value="TOPIKAL">TOPIKAL</option>
+              <option value="TETES MATA">TETES MATA</option>
+              <option value="TETES TELINGA">TETES TELINGA</option>
+              <option value="KULKAS">KULKAS</option>
+              <option value="PROGRAM">PROGRAM</option>
+              <option value="ALKES">ALKES</option>
+              <option value="BHP">BHP</option>
+              <option value="LAB">LAB</option>
+              <option value="LAINNYA">LAINNYA</option>
             </select>
           </div>
           <div>
@@ -562,8 +581,8 @@
               <option value="keluar">Ada Mutasi Keluar (Depo Lain)</option>
             </select>
           </div>
-          <div>
-            <label for="plan-filter-gudang" class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">Gudang &amp; ABC-VEN</label>
+          <div class="sm:col-span-2">
+            <label for="plan-filter-gudang" class="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">Kondisi Gudang &amp; Prioritas ABC-VEN</label>
             <select id="plan-filter-gudang" onchange="renderPlanTable()" class="m-input w-full text-xs">
               <option value="all">Semua Kondisi</option>
               <option value="ready">Tersedia di Gudang</option>
@@ -989,6 +1008,7 @@
         isSimulation: false
       },
       venMap: {},
+      abcMap: {},
       activeRequest: defaultReq(),
       requestHistory: [],
       pendingUpload: null
@@ -1107,27 +1127,30 @@
     function inferSediaanGroup(name, kode, jenis) {
       const nl = String(name || '').toUpperCase();
       const k = normalizeCode(kode);
+      const jl = String(jenis || '').toLowerCase();
+
+      if (jl === 'alkes' || /^(ALKP|ALKORT|ALKO|ALK)-/.test(k)) return 'ALKES';
+      if (jl === 'bhp' || /^BHP-/.test(k)) return 'BHP';
+      if (jl === 'lab' || /^LAB-/.test(k)) return 'LAB';
       if (nl.includes('PROGRAM') || nl.includes('FDC') || nl.includes('OAT') || /^PRG/.test(k)) return 'PROGRAM';
+      if (/\b(INSULIN|NOVORAPID|LEVEMIR|LANTUS|SANSULIN|APIDRA|HUMALOG|RYZODEG|VAKSIN|BELNIUM|ATRACURIUM|ROCURONIUM|OKSITOSIN|OXYTOCIN|SUPP|SUPPOSITORIA|ALBUMIN)\b/.test(nl)) return 'KULKAS';
       if (nl.includes('TETES MATA') || nl.includes('EYE DROP') || nl.includes('SALEP MATA')) return 'TETES MATA';
       if (nl.includes('TETES TELINGA') || nl.includes('EAR DROP')) return 'TETES TELINGA';
       if (nl.includes('INFUS') || nl.includes('SOFT BAG')) return 'INFUS';
       if (nl.includes('INJEKSI') || /\bINJ\b/.test(nl) || nl.includes('VIAL') || nl.includes('AMPUL')) return 'INJEKSI';
       if (nl.includes('SIRUP') || nl.includes('SYRUP') || nl.includes('SUSPENSI') || nl.includes('ORAL SOLUTION') || nl.includes('DROP')) return 'SIRUP';
-      if (nl.includes('OBAT KUMUR') || nl.includes('SALEP') || nl.includes('KRIM') || nl.includes('CREAM') || nl.includes('GEL') || nl.includes('TOPIKAL') || nl.includes('SPRAY') || nl.includes('SUPP')) return 'TOPIKAL';
+      if (nl.includes('OBAT KUMUR') || nl.includes('SALEP') || nl.includes('KRIM') || nl.includes('CREAM') || nl.includes('GEL') || nl.includes('TOPIKAL') || nl.includes('SPRAY') || nl.includes('INHALER') || nl.includes('NEBULE')) return 'TOPIKAL';
       if (nl.includes('TABLET') || /\bTAB\b/.test(nl) || nl.includes('KAPLET') || nl.includes('KAPSUL') || /\bKAP\b/.test(nl) || nl.includes('PUYER')) return 'TABLET';
-      return String(jenis || 'LAINNYA').toUpperCase();
+      return jl && jl !== 'obat' ? jl.toUpperCase() : 'LAINNYA';
     }
 
-    function isSummaryRow(name, kode = '') {
-      const s = String(name || '').trim();
-      const k = normalizeCode(kode);
-      if (!s) return true;
-      // Reject purely numeric / punctuation rows (e.g. "107,515", "12,345,108.83" from Medify colspan subtotal rows)
-      if (!/[a-zA-Z]/.test(s) || /^[\d.,\s%+-]+$/.test(s)) return true;
-      const sl = s.toLowerCase();
-      if (/^(total|grand\s*total|sub\s*total|subtotal|jumlah\s*total|jumlah\s*keseluruhan|rekapitulasi|lainnya|tunai\s*-?\s*lainnya|rawat\s*jalan|rawat\s*inap)$/i.test(sl)) return true;
-      if (k && /^(TOTAL|SUBTOTAL|GRANDTOTAL|RAWATJALAN|RAWATINAP|LAINNYA|TUNAI|BPJS|UMUM|ASURANSI)$/.test(k)) return true;
-      return false;
+    function inferDefaultVen(name, kode, jenis, grupSediaan) {
+      const nl = String(name || '').toUpperCase();
+      if (grupSediaan === 'PROGRAM' || grupSediaan === 'KULKAS' || grupSediaan === 'INFUS') return 'V';
+      if (/\b(EPINEFRIN|ADRENALIN|ATROPIN|NOREPINEFRIN|DOPAMIN|DOBUTAMIN|AMIODARON|LIDOKAIN|FUROSEMID|FENITOIN|HEPARIN|FONDAPARINUX|ACTILYSE|MAGNESIUM SULFAT|HIDROKORTISON|DEKSAMETASON|CEFTRIAXONE|MEROPENEM|AMIKASIN|CEPHAFLOX|TRANEKSAMAT|KETOROLAC|ESOMEPRAZOL|INSULIN|OXYTOCIN)\b/.test(nl)) return 'V';
+      if (grupSediaan === 'INJEKSI') return 'V';
+      if (/\b(VITAMIN|VIT\b|BENEURON|BIOCOMBIN|CURCUMA|MECOBALAMIN|MEKOBA|COBAZIM|ASAM FOLAT|SUPLEMEN|KALSIUM|CALCIUM|GLUKOSA|PUYER|OBAT KUMUR|BETADINE)\b/.test(nl)) return 'N';
+      return 'E';
     }
 
     // Smart Indonesian & International number parser (e.g. "1.250", "1.250,50", "1,250.50")
@@ -1274,6 +1297,7 @@
       };
       state.isSimulation = !!state.settings.isSimulation;
       state.venMap = docs.ven_map?.map || {};
+      state.abcMap = docs.ven_map?.abcMap || {};
 
       if (docs.requests) {
         const rawActive = docs.requests.active || {};
@@ -1451,11 +1475,15 @@
         const B = avgHarian * safePeriode;
         const C = B * (safeBuffer / 100);
         const D = avgHarian * safeLead;
-        const A = Math.max(0, Math.ceil((B + C + D) - it.stokDepo));
+        const kebutuhanTarget = Math.ceil(B + C + D);
+        const kebutuhanTetap = Math.max(0, kebutuhanTarget - Math.round(it.stokBulanLalu));
+        const saranPermintaan = Math.max(0, kebutuhanTetap - Math.round(it.barangMasuk) + Math.round(it.keluarDepo));
+        const A = saranPermintaan;
         const saranRealistis = Math.min(A, it.stokGudang);
         const selisihBulanLalu = it.stokDepo - it.stokBulanLalu;
         const nilaiPakai = avgBulanan * it.harga;
         const grupSediaan = inferSediaanGroup(it.name, it.kode, it.jenis);
+        const autoVen = inferDefaultVen(it.name, it.kode, it.jenis, grupSediaan);
 
         let statusStok = 'Aman';
         if (it.stokDepo <= 0) {
@@ -1485,26 +1513,36 @@
           activeDivisor,
           avgBulanan,
           avgHarian,
-          B, C, D, A,
+          B, C, D,
+          kebutuhanTarget,
+          kebutuhanTetap,
+          saranPermintaan,
+          A,
           saranRealistis,
           selisihBulanLalu,
           nilaiPakai,
           statusStok,
           gudangStatus,
           flags,
-          abc: '-',
-          ven: state.venMap[it.key] || ''
+          abc: state.abcMap[it.key] || 'C',
+          ven: state.venMap[it.key] || autoVen
         };
       });
 
       const totalNilai = list.reduce((acc, x) => acc + x.nilaiPakai, 0);
-      if (totalNilai > 0) {
-        const sorted = [...list].sort((a, b) => b.nilaiPakai - a.nilaiPakai);
+      const totalVol = list.reduce((acc, x) => acc + x.avgBulanan, 0);
+      const usePriceMetric = totalNilai > 0;
+      const metricTotal = usePriceMetric ? totalNilai : totalVol;
+
+      if (metricTotal > 0) {
+        const sorted = [...list].sort((a, b) => (usePriceMetric ? b.nilaiPakai - a.nilaiPakai : b.avgBulanan - a.avgBulanan));
         let cum = 0;
         sorted.forEach((it) => {
-          if (it.nilaiPakai <= 0) { it.abc = '-'; return; }
-          const prevPct = (cum / totalNilai) * 100;
-          cum += it.nilaiPakai;
+          if (state.abcMap[it.key]) { it.abc = state.abcMap[it.key]; return; }
+          const mVal = usePriceMetric ? it.nilaiPakai : it.avgBulanan;
+          if (mVal <= 0) { it.abc = 'C'; return; }
+          const prevPct = (cum / metricTotal) * 100;
+          cum += mVal;
           if (prevPct <= 80) it.abc = 'A';
           else if (prevPct <= 95) it.abc = 'B';
           else it.abc = 'C';
@@ -1733,6 +1771,8 @@
       const q = (document.getElementById('plan-search')?.value || '').trim().toLowerCase();
       const jenisSel = document.getElementById('plan-filter-jenis');
       const jenisF = jenisSel?.value || 'all';
+      const grupSel = document.getElementById('plan-filter-grup');
+      const grupF = grupSel?.value || 'all';
       const stokF = document.getElementById('plan-filter-stok')?.value || 'all';
       const distF = document.getElementById('plan-filter-distribusi')?.value || 'all';
       const gudangF = document.getElementById('plan-filter-gudang')?.value || 'all';
@@ -1753,10 +1793,36 @@
       }
 
       const activeJenisF = jenisSel?.value || 'all';
+
+      // Dynamically sync available dosage form / group options into #plan-filter-grup
+      if (grupSel) {
+        const baseForGrup = items.filter((it) => {
+          if (hideInactive && it.avgBulanan <= 0 && it.stokDepo <= 0 && it.barangMasuk <= 0 && it.keluarDepo <= 0) return false;
+          if (activeJenisF !== 'all' && it.jenis !== activeJenisF) return false;
+          return true;
+        });
+        const grupCounts = {};
+        baseForGrup.forEach((it) => {
+          const g = it.grupSediaan || 'LAINNYA';
+          grupCounts[g] = (grupCounts[g] || 0) + 1;
+        });
+        const grupList = Object.keys(grupCounts).sort((a, b) => a.localeCompare(b, 'id'));
+        const validGrup = (grupF === 'all' || grupCounts[grupF]) ? grupF : 'all';
+        const nextGrupOpts = `<option value="all" ${validGrup === 'all' ? 'selected' : ''}>Semua Sediaan / Grup (${fmtNum(baseForGrup.length)})</option>` +
+          grupList.map((g) => `<option value="${esc(g)}" ${g === validGrup ? 'selected' : ''}>${esc(g)} (${fmtNum(grupCounts[g])})</option>`).join('');
+        if (grupSel.innerHTML !== nextGrupOpts) {
+          grupSel.innerHTML = nextGrupOpts;
+          grupSel.value = validGrup;
+        }
+      }
+
+      const activeGrupF = grupSel?.value || 'all';
+
       const filtered = items.filter((it) => {
         if (hideInactive && it.avgBulanan <= 0 && it.stokDepo <= 0 && it.barangMasuk <= 0 && it.keluarDepo <= 0) return false;
         if (q && !it.name.toLowerCase().includes(q) && !it.key.includes(q) && !(it.kode || '').toLowerCase().includes(q)) return false;
         if (activeJenisF !== 'all' && it.jenis !== activeJenisF) return false;
+        if (activeGrupF !== 'all' && (it.grupSediaan || 'LAINNYA') !== activeGrupF) return false;
         if (stokF !== 'all' && it.statusStok !== stokF) return false;
         if (distF === 'masuk' && it.barangMasuk <= 0) return false;
         if (distF === 'keluar' && it.keluarDepo <= 0) return false;
@@ -1796,17 +1862,24 @@
             <thead>
               <tr class="bg-[var(--surface-tint)] border-b border-[var(--hairline)] text-[var(--ink-secondary)]">
                 <th class="sticky-col py-3.5 px-4 font-semibold min-w-[230px]">Nama Obat &amp; Penanda</th>
-                <th class="py-3.5 px-3 font-semibold text-center whitespace-nowrap">ABC / VEN</th>
                 <th class="py-3.5 px-3 font-semibold text-right whitespace-nowrap">
-                  Rata-rata/Bln
+                  Rata-rata + Safety Stok
                   <div class="text-[10px] font-normal">${mLabels.length ? esc(mLabels.join(' / ')) : 'Belum ada penjualan'}</div>
                 </th>
-                <th class="py-3.5 px-3 font-semibold text-right whitespace-nowrap">Stok Lalu</th>
-                <th class="py-3.5 px-3 font-semibold text-right whitespace-nowrap">Stok Depo (E)</th>
-                <th class="py-3.5 px-3 font-semibold text-right whitespace-nowrap">Masuk / Mutasi</th>
+                <th class="py-3.5 px-3 font-semibold text-right whitespace-nowrap">Stok Bulan Lalu</th>
+                <th class="py-3.5 px-3 font-semibold text-right whitespace-nowrap bg-[#E1F1F8] text-[var(--ink)] border-x border-[#C7E1EE]">
+                  Jumlah Kebutuhan
+                  <div class="text-[10px] font-normal text-[var(--info-text)]">Patokan Tetap 1 Bln</div>
+                </th>
+                <th class="py-3.5 px-3 font-semibold text-right whitespace-nowrap">Mutasi (Masuk / Keluar)</th>
+                <th class="py-3.5 px-3 font-semibold text-right whitespace-nowrap bg-[var(--primary-action)] text-white">
+                  Saran Permintaan
+                  <div class="text-[10px] font-normal text-white/85">Kebutuhan - Masuk + Keluar</div>
+                </th>
+                <th class="py-3.5 px-3 font-semibold text-right whitespace-nowrap">Stok Depo</th>
                 <th class="py-3.5 px-3 font-semibold text-right whitespace-nowrap">Stok Gudang</th>
-                <th class="py-3.5 px-3 font-semibold text-right whitespace-nowrap">Saran (A)</th>
-                <th class="py-3.5 px-4 font-semibold text-right whitespace-nowrap">Aksi</th>
+                <th class="py-3.5 px-3 font-semibold text-right whitespace-nowrap">Aksi</th>
+                <th class="py-3.5 px-4 font-semibold text-center whitespace-nowrap">ABC / VEN</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-[var(--hairline)]">
@@ -1824,7 +1897,7 @@
                       <div class="font-medium text-[var(--ink)]">${esc(it.name)}</div>
                       <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-[var(--ink-secondary)] mt-0.5">
                         ${it.kode ? `<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[var(--canvas)] border border-[var(--hairline)] text-[var(--ink)]">${esc(it.kode)}</span>` : ''}
-                        <span class="px-1.5 py-0.5 rounded text-[10px] font-medium ${it.jenis === 'Obat' ? 'bg-[var(--info-bg)] text-[var(--info-text)]' : 'bg-[var(--surface-tint)] text-[var(--ink-secondary)]'}">${esc(it.jenis)}</span>
+                        <span class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-[var(--info-bg)] text-[var(--info-text)]">${esc(it.grupSediaan || it.jenis)}</span>
                         <span>${esc(it.satuan)}${it.harga > 0 ? ` &middot; ${fmtRp(it.harga)}` : ''}</span>
                       </div>
                       ${it.flags.length ? `
@@ -1833,24 +1906,26 @@
                         </div>
                       ` : ''}
                     </td>
-                    <td class="py-3.5 px-3 align-top text-center">
-                      <div class="inline-flex items-center gap-1.5">
-                        <span class="px-2 py-0.5 rounded-md bg-[var(--surface-tint)] text-[var(--info-text)] font-semibold text-[11px]">${it.abc}</span>
-                        <select aria-label="Kelas VEN untuk ${esc(it.name)}" onchange="updateVen('${it.key}', this.value)"
-                          class="m-input min-h-[34px] px-2 py-0 text-[11px] rounded-lg">
-                          <option value="" ${!it.ven ? 'selected' : ''}>-</option>
-                          <option value="V" ${it.ven === 'V' ? 'selected' : ''}>V</option>
-                          <option value="E" ${it.ven === 'E' ? 'selected' : ''}>E</option>
-                          <option value="N" ${it.ven === 'N' ? 'selected' : ''}>N</option>
-                        </select>
-                      </div>
-                    </td>
                     <td class="py-3.5 px-3 align-top text-right tabular-nums">
-                      <div class="font-semibold text-[var(--ink)]">${fmtNum(it.avgBulanan)}</div>
-                      <div class="text-[10px] text-[var(--ink-secondary)] mt-0.5">${salesBreakdown}${it.activeDivisor > 0 ? ` (&divide;${it.activeDivisor})` : ''}</div>
+                      <div class="font-semibold text-[var(--ink)]">${fmtNum(it.kebutuhanTarget)}</div>
+                      <div class="text-[10px] text-[var(--ink-secondary)] mt-0.5">Avg ${fmtNum(it.avgBulanan)} (${salesBreakdown}${it.activeDivisor > 0 ? ` &divide;${it.activeDivisor}` : ''})</div>
                     </td>
                     <td class="py-3.5 px-3 align-top text-right tabular-nums text-[var(--ink-secondary)]">
                       ${fmtNum(it.stokBulanLalu)}
+                    </td>
+                    <td class="py-3.5 px-3 align-top text-right tabular-nums bg-[#EDF6FA] border-x border-[#D4E7F1]">
+                      <div class="text-sm font-semibold text-[var(--ink)]">${fmtNum(it.kebutuhanTetap)}</div>
+                      <div class="text-[10px] text-[var(--info-text)] mt-0.5">Tetap 1 Bln</div>
+                    </td>
+                    <td class="py-3.5 px-3 align-top text-right tabular-nums">
+                      <div class="text-[var(--safe-text)] font-medium">+${fmtNum(it.barangMasuk)}</div>
+                      ${it.masukDari ? `<div class="text-[10px] text-[var(--ink-secondary)] max-w-[160px] truncate ml-auto" title="Masuk dari: ${esc(it.masukDari)}">dr ${esc(it.masukDari)}</div>` : ''}
+                      <div class="text-[var(--warn-text)] font-medium mt-1">-${fmtNum(it.keluarDepo)}</div>
+                      ${it.keluarKe ? `<div class="text-[10px] text-[var(--ink-secondary)] max-w-[160px] truncate ml-auto" title="Keluar ke: ${esc(it.keluarKe)}">ke ${esc(it.keluarKe)}</div>` : ''}
+                    </td>
+                    <td class="py-3.5 px-3 align-top text-right tabular-nums bg-[#DFF2FA] border-r border-[#BFE0F0]">
+                      <div class="text-base font-semibold ${it.saranPermintaan > 0 ? 'text-[var(--primary-action)]' : 'text-[var(--ink-secondary)]'}">${fmtNum(it.saranPermintaan)}</div>
+                      ${it.saranPermintaan > 0 && it.harga > 0 ? `<div class="text-[10px] text-[var(--info-text)] mt-0.5">${fmtRp(it.saranPermintaan * it.harga)}</div>` : ''}
                     </td>
                     <td class="py-3.5 px-3 align-top text-right tabular-nums">
                       <div class="font-semibold text-[var(--ink)]">${fmtNum(it.stokDepo)}</div>
@@ -1860,25 +1935,31 @@
                       </div>
                     </td>
                     <td class="py-3.5 px-3 align-top text-right tabular-nums">
-                      <div class="text-[var(--safe-text)] font-medium">+${fmtNum(it.barangMasuk)}</div>
-                      ${it.masukDari ? `<div class="text-[10px] text-[var(--ink-secondary)] max-w-[160px] truncate ml-auto" title="Masuk dari: ${esc(it.masukDari)}">dr ${esc(it.masukDari)}</div>` : ''}
-                      <div class="text-[var(--warn-text)] font-medium mt-1">-${fmtNum(it.keluarDepo)}</div>
-                      ${it.keluarKe ? `<div class="text-[10px] text-[var(--ink-secondary)] max-w-[160px] truncate ml-auto" title="Keluar ke: ${esc(it.keluarKe)}">ke ${esc(it.keluarKe)}</div>` : ''}
-                    </td>
-                    <td class="py-3.5 px-3 align-top text-right tabular-nums">
                       <span class="font-medium ${it.stokGudang <= 0 ? 'text-[var(--crit-text)]' : (it.A > 0 && it.stokGudang < it.A ? 'text-[var(--warn-text)]' : 'text-[var(--ink)]')}">
                         ${fmtNum(it.stokGudang)}
                       </span>
                     </td>
-                    <td class="py-3.5 px-3 align-top text-right tabular-nums">
-                      <div class="text-sm font-semibold ${it.A > 0 ? 'text-[var(--primary-action)]' : 'text-[var(--ink-secondary)]'}">${fmtNum(it.A)}</div>
-                      ${it.A > 0 && it.harga > 0 ? `<div class="text-[10px] text-[var(--ink-secondary)] mt-0.5">${fmtRp(it.A * it.harga)}</div>` : ''}
-                    </td>
-                    <td class="py-3.5 px-4 align-top text-right">
+                    <td class="py-3.5 px-3 align-top text-right">
                       <button type="button" onclick="toggleInReq('${it.key}', ${!inReq})"
                         class="btn-pill min-h-[36px] px-3.5 text-xs ${inReq ? 'btn-safe' : 'btn-tint'}">
                         ${inReq ? 'Di Daftar' : 'Masukkan'}
                       </button>
+                    </td>
+                    <td class="py-3.5 px-4 align-top text-center">
+                      <div class="inline-flex items-center gap-1.5">
+                        <select aria-label="Kelas ABC untuk ${esc(it.name)}" onchange="updateAbc('${it.key}', this.value)"
+                          class="m-input min-h-[34px] px-2 py-0 text-[11px] font-semibold text-[var(--info-text)] bg-[var(--surface-tint)] rounded-lg">
+                          <option value="A" ${it.abc === 'A' ? 'selected' : ''}>A</option>
+                          <option value="B" ${it.abc === 'B' ? 'selected' : ''}>B</option>
+                          <option value="C" ${it.abc === 'C' ? 'selected' : ''}>C</option>
+                        </select>
+                        <select aria-label="Kelas VEN untuk ${esc(it.name)}" onchange="updateVen('${it.key}', this.value)"
+                          class="m-input min-h-[34px] px-2 py-0 text-[11px] font-semibold rounded-lg">
+                          <option value="V" ${it.ven === 'V' ? 'selected' : ''}>V</option>
+                          <option value="E" ${it.ven === 'E' ? 'selected' : ''}>E</option>
+                          <option value="N" ${it.ven === 'N' ? 'selected' : ''}>N</option>
+                        </select>
+                      </div>
                     </td>
                   </tr>
                 `;
@@ -2710,11 +2791,24 @@
       try {
         const nextMap = { ...state.venMap, [key]: val };
         if (!val) delete nextMap[key];
-        await saveDoc('ven_map', { map: nextMap });
+        await saveDoc('ven_map', { map: nextMap, abcMap: state.abcMap });
         setSyncStatus(storageMode);
       } catch (err) {
         setSyncStatus(storageMode);
         showInlineError('Gagal menyimpan kelas VEN.');
+      }
+    };
+
+    window.updateAbc = async function (key, val) {
+      setSyncStatus('saving');
+      try {
+        const nextAbc = { ...state.abcMap, [key]: val };
+        if (!val) delete nextAbc[key];
+        await saveDoc('ven_map', { map: state.venMap, abcMap: nextAbc });
+        setSyncStatus(storageMode);
+      } catch (err) {
+        setSyncStatus(storageMode);
+        showInlineError('Gagal menyimpan kelas ABC.');
       }
     };
 
@@ -2938,6 +3032,7 @@
       // Respect active screen filters so export stays clean (e.g. Obat only & non-passive)
       const q = (document.getElementById('plan-search')?.value || '').trim().toLowerCase();
       const jenisF = document.getElementById('plan-filter-jenis')?.value || 'all';
+      const grupF = document.getElementById('plan-filter-grup')?.value || 'all';
       const stokF = document.getElementById('plan-filter-stok')?.value || 'all';
       const distF = document.getElementById('plan-filter-distribusi')?.value || 'all';
       const gudangF = document.getElementById('plan-filter-gudang')?.value || 'all';
@@ -2947,6 +3042,7 @@
         if (hideInactive && it.avgBulanan <= 0 && it.stokDepo <= 0 && it.barangMasuk <= 0 && it.keluarDepo <= 0) return false;
         if (q && !it.name.toLowerCase().includes(q) && !it.key.includes(q) && !(it.kode || '').toLowerCase().includes(q)) return false;
         if (jenisF !== 'all' && it.jenis !== jenisF) return false;
+        if (grupF !== 'all' && (it.grupSediaan || 'LAINNYA') !== grupF) return false;
         if (stokF !== 'all' && it.statusStok !== stokF) return false;
         if (distF === 'masuk' && it.barangMasuk <= 0) return false;
         if (distF === 'keluar' && it.keluarDepo <= 0) return false;
@@ -3199,7 +3295,7 @@
           stok_lalu: state.stok_lalu,
           stok_gudang: state.stok_gudang,
           settings: state.settings,
-          ven_map: { map: state.venMap },
+          ven_map: { map: state.venMap, abcMap: state.abcMap },
           requests: { active: state.activeRequest, history: state.requestHistory }
         }
       };
