@@ -620,6 +620,15 @@
 
           <div class="flex flex-wrap items-center gap-2">
             <div class="inline-flex items-center gap-1.5">
+              <label for="plan-page-size" class="text-xs font-medium text-[var(--ink-secondary)] whitespace-nowrap">Tampilkan:</label>
+              <select id="plan-page-size" onchange="changePlanPageSize(this.value)" class="m-select min-h-[40px] py-0 px-2.5 text-xs font-semibold">
+                <option value="25" selected>25 baris</option>
+                <option value="50">50 baris</option>
+                <option value="100">100 baris</option>
+                <option value="all">Semua</option>
+              </select>
+            </div>
+            <div class="inline-flex items-center gap-1.5">
               <label for="filter-sort" class="text-xs font-medium text-[var(--ink-secondary)] whitespace-nowrap">Urutkan:</label>
               <select id="filter-sort" onchange="onSortSelectChange(this.value)" class="m-select min-h-[40px] py-0 text-xs">
                 <option value="name:asc">Nama Obat (A &rarr; Z)</option>
@@ -752,19 +761,7 @@
 
         <!-- Pagination Bar -->
         <div id="plan-pagination-bar" class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-[#F9FCFE] border-t border-[var(--hairline)] text-xs text-[var(--ink-secondary)]">
-          <div class="flex flex-wrap items-center gap-3">
-            <label for="plan-page-size" class="inline-flex items-center gap-2">
-              <span>Tampilkan</span>
-              <select id="plan-page-size" onchange="changePlanPageSize(this.value)" class="m-select min-h-[36px] py-0 px-2.5 text-xs font-semibold">
-                <option value="25" selected>25</option>
-                <option value="50">50</option>
-                <option value="100">100</option>
-                <option value="all">Semua</option>
-              </select>
-              <span>baris</span>
-            </label>
-            <span id="plan-page-range" class="tabular-nums text-[var(--ink-muted)]">0 item</span>
-          </div>
+          <span id="plan-page-range" class="tabular-nums text-[var(--ink-muted)]">0 item</span>
 
           <div id="plan-page-controls" class="flex items-center gap-1.5">
             <button id="btn-page-first" type="button" onclick="goToPlanPage(1)" aria-label="Halaman pertama"
