@@ -568,15 +568,15 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           <div class="lg:col-span-2">
             <label for="filter-search" class="block text-xs font-medium text-[var(--ink-secondary)] mb-1">Cari Nama Obat</label>
-            <input id="filter-search" type="search" placeholder="Ketik nama obat..." oninput="renderPlanTable()" class="m-input w-full" />
+            <input id="filter-search" type="search" placeholder="Ketik nama obat..." oninput="renderPlanTable(null, true)" class="m-input w-full" />
           </div>
           <div>
             <label for="filter-group" class="block text-xs font-medium text-[var(--ink-secondary)] mb-1">Golongan (Group Gudang)</label>
-            <select id="filter-group" onchange="renderPlanTable()" class="m-select w-full"></select>
+            <select id="filter-group" onchange="renderPlanTable(null, true)" class="m-select w-full"></select>
           </div>
           <div>
             <label for="filter-status" class="block text-xs font-medium text-[var(--ink-secondary)] mb-1">Status Stok &amp; Mutasi</label>
-            <select id="filter-status" onchange="renderPlanTable()" class="m-select w-full">
+            <select id="filter-status" onchange="renderPlanTable(null, true)" class="m-select w-full">
               <option value="all">Semua Status</option>
               <option value="need">Ada Saran Permintaan (&gt; 0)</option>
               <option value="critical">Depo Kosong / Kritis</option>
@@ -590,7 +590,7 @@
           <div class="grid grid-cols-2 gap-2">
             <div>
               <label for="filter-abc" class="block text-xs font-medium text-[var(--ink-secondary)] mb-1">ABC</label>
-              <select id="filter-abc" onchange="renderPlanTable()" class="m-select w-full px-2">
+              <select id="filter-abc" onchange="renderPlanTable(null, true)" class="m-select w-full px-2">
                 <option value="all">Semua</option>
                 <option value="A">A</option>
                 <option value="B">B</option>
@@ -599,7 +599,7 @@
             </div>
             <div>
               <label for="filter-ven" class="block text-xs font-medium text-[var(--ink-secondary)] mb-1">VEN</label>
-              <select id="filter-ven" onchange="renderPlanTable()" class="m-select w-full px-2">
+              <select id="filter-ven" onchange="renderPlanTable(null, true)" class="m-select w-full px-2">
                 <option value="all">Semua</option>
                 <option value="V">V</option>
                 <option value="E">E</option>
@@ -613,7 +613,7 @@
           <div class="flex flex-wrap items-center gap-4 text-xs text-[var(--ink-secondary)]">
             <span id="plan-filter-count" class="font-medium">Menampilkan 0 item</span>
             <label class="inline-flex items-center gap-2 cursor-pointer select-none">
-              <input id="filter-hide-passive" type="checkbox" checked onchange="renderPlanTable()" class="w-4 h-4 rounded accent-[var(--primary-action)]" />
+              <input id="filter-hide-passive" type="checkbox" checked onchange="renderPlanTable(null, true)" class="w-4 h-4 rounded accent-[var(--primary-action)]" />
               <span>Sembunyikan item pasif (Penjualan 0, Stok Depo 0, &amp; Mutasi 0)</span>
             </label>
           </div>
@@ -721,13 +721,19 @@
                 </th>
                 <th class="py-3.5 px-3 text-right min-w-[115px]">
                   <button type="button" onclick="togglePlanSort('stokDepo')" class="sort-btn justify-end">
-                    <span>Stok Depo</span>
+                    <div>
+                      <div>Stok Depo</div>
+                      <div id="th-depo-date" class="text-[10px] font-normal text-[var(--ink-muted)] mt-0.5">-</div>
+                    </div>
                     <span id="sort-ind-stokDepo" class="sort-ind" aria-hidden="true">&#8597;</span>
                   </button>
                 </th>
-                <th class="py-3.5 px-3 text-right min-w-[100px]">
+                <th class="py-3.5 px-3 text-right min-w-[110px]">
                   <button type="button" onclick="togglePlanSort('stokGudang')" class="sort-btn justify-end">
-                    <span>Stok Gudang</span>
+                    <div>
+                      <div>Stok Gudang</div>
+                      <div id="th-wh-date" class="text-[10px] font-normal text-[var(--ink-muted)] mt-0.5">-</div>
+                    </div>
                     <span id="sort-ind-stokGudang" class="sort-ind" aria-hidden="true">&#8597;</span>
                   </button>
                 </th>
@@ -742,6 +748,35 @@
             </thead>
             <tbody id="plan-table-body" class="divide-y divide-[var(--hairline)] text-xs"></tbody>
           </table>
+        </div>
+
+        <!-- Pagination Bar -->
+        <div id="plan-pagination-bar" class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-[#F9FCFE] border-t border-[var(--hairline)] text-xs text-[var(--ink-secondary)]">
+          <div class="flex flex-wrap items-center gap-3">
+            <label for="plan-page-size" class="inline-flex items-center gap-2">
+              <span>Tampilkan</span>
+              <select id="plan-page-size" onchange="changePlanPageSize(this.value)" class="m-select min-h-[36px] py-0 px-2.5 text-xs font-semibold">
+                <option value="25" selected>25</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+                <option value="all">Semua</option>
+              </select>
+              <span>baris</span>
+            </label>
+            <span id="plan-page-range" class="tabular-nums text-[var(--ink-muted)]">0 item</span>
+          </div>
+
+          <div id="plan-page-controls" class="flex items-center gap-1.5">
+            <button id="btn-page-first" type="button" onclick="goToPlanPage(1)" aria-label="Halaman pertama"
+              class="btn-pill btn-outline min-h-[34px] px-2.5 text-xs">&laquo;</button>
+            <button id="btn-page-prev" type="button" onclick="goToPlanPage(state.planPagination.page - 1)"
+              class="btn-pill btn-outline min-h-[34px] px-3 text-xs">Sebelumnya</button>
+            <span id="plan-page-info" class="px-2.5 font-semibold text-[var(--ink)] tabular-nums">Hal 1 / 1</span>
+            <button id="btn-page-next" type="button" onclick="goToPlanPage(state.planPagination.page + 1)"
+              class="btn-pill btn-outline min-h-[34px] px-3 text-xs">Berikutnya</button>
+            <button id="btn-page-last" type="button" onclick="goToPlanPage(999999)" aria-label="Halaman terakhir"
+              class="btn-pill btn-outline min-h-[34px] px-2.5 text-xs">&raquo;</button>
+          </div>
         </div>
       </div>
     </section>
@@ -1070,7 +1105,8 @@
       activeRequest: defaultReq(),
       requestHistory: [],
       pendingUpload: null,
-      planSort: { key: 'name', dir: 'asc' }
+      planSort: { key: 'name', dir: 'asc' },
+      planPagination: { page: 1, pageSize: 25 }
     };
 
     // ==================== AUTH HELPERS ====================
@@ -1870,6 +1906,50 @@
       return null;
     }
 
+    const MONTHS_SHORT_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    const MONTH_NAME_MAP = {
+      jan: 0, feb: 1, mar: 2, apr: 3, may: 4, mei: 4, jun: 5,
+      jul: 6, aug: 7, agu: 7, agt: 7, sep: 8, oct: 9, okt: 9, nov: 10, dec: 11, des: 11
+    };
+
+    function detectStockDate(aoa, fileName = '') {
+      // 1. Cek baris atas Excel (format Medify: "Periode : 17-Dec-2026 07:57:45" atau "17-12-2026")
+      for (let i = 0; i < Math.min(6, aoa.length); i++) {
+        const line = (aoa[i] || []).join(' ');
+        const mText = line.match(/(\d{1,2})[-\s\/]([A-Za-z]{3,9})[-\s\/](\d{4})/);
+        if (mText) {
+          const monKey = mText[2].slice(0, 3).toLowerCase();
+          if (monKey in MONTH_NAME_MAP) {
+            return `${parseInt(mText[1], 10)} ${MONTHS_SHORT_ID[MONTH_NAME_MAP[monKey]]} ${mText[3]}`;
+          }
+        }
+        const mNum = line.match(/(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
+        if (mNum) {
+          const mIdx = parseInt(mNum[2], 10) - 1;
+          if (mIdx >= 0 && mIdx < 12) return `${parseInt(mNum[1], 10)} ${MONTHS_SHORT_ID[mIdx]} ${mNum[3]}`;
+        }
+      }
+      // 2. Cek pola tanggal di nama file (contoh: template-stok-opname-20261217075745.xlsx)
+      const mf = String(fileName || '').match(/(20\d{2})(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])/);
+      if (mf) {
+        const mIdx = parseInt(mf[2], 10) - 1;
+        return `${parseInt(mf[3], 10)} ${MONTHS_SHORT_ID[mIdx]} ${mf[1]}`;
+      }
+      // 3. Fallback ke tanggal hari ini
+      const d = new Date();
+      return `${d.getDate()} ${MONTHS_SHORT_ID[d.getMonth()]} ${d.getFullYear()}`;
+    }
+
+    function formatHeaderStockDate(docObj) {
+      if (!docObj) return 'Belum diunggah';
+      if (docObj.dataDate) return docObj.dataDate;
+      if (docObj.updatedAt) {
+        const clean = String(docObj.updatedAt).split(',')[0].trim();
+        return clean.replace(/\s+\d{2}[.:]\d{2}.*$/, '').trim() || clean;
+      }
+      return '-';
+    }
+
     function autoPickColumn(headers, hints, aoa, headerIdx, fieldKey) {
       const normHeaders = headers.map((h) => String(h || '').toLowerCase().trim());
       for (const hint of hints) {
@@ -2213,8 +2293,9 @@
           }
           const items = Array.from(map.values());
           if (!items.length) throw new Error('Tidak ada baris stok yang valid.');
-          await saveDoc(target, { fileName: pu.fileName, updatedAt: nowStr, count: items.length, items });
-          showToast(`Data ${target} berhasil disimpan (${items.length} item).`, 'success');
+          const dataDate = detectStockDate(pu.aoa, pu.fileName);
+          await saveDoc(target, { fileName: pu.fileName, updatedAt: nowStr, dataDate, count: items.length, items });
+          showToast(`Data ${target} berhasil disimpan (${items.length} item, ${dataDate}).`, 'success');
         }
 
         if (state.isSimulation) {
@@ -2430,7 +2511,7 @@
             ${s.data ? `
               <div class="pt-1.5 text-[11px] text-[var(--ink-secondary)] border-t border-[var(--hairline)] mt-2 space-y-0.5">
                 <p class="truncate font-medium text-[var(--ink)]" title="${esc(s.data.fileName)}">${esc(s.data.fileName)}</p>
-                <p class="tabular-nums">${fmtNum(s.data.count)} item${s.id === 'inout' ? ` &middot; +${fmtNum(s.data.totalInQty)} / -${fmtNum(s.data.totalOutQty)}` : ''}</p>
+                <p class="tabular-nums">${fmtNum(s.data.count)} item${s.id === 'inout' ? ` &middot; +${fmtNum(s.data.totalInQty)} / -${fmtNum(s.data.totalOutQty)}` : ''}${s.data.dataDate ? ` &middot; ${esc(s.data.dataDate)}` : ''}</p>
               </div>` : ''}
           </div>
           <div class="flex items-center gap-2 pt-1">
@@ -2564,20 +2645,39 @@
         const defaultAsc = key === 'name' || key === 'stokDepo' || key === 'stokGudang' || key === 'abc' || key === 'ven';
         state.planSort = { key, dir: defaultAsc ? 'asc' : 'desc' };
       }
-      renderPlanTable();
+      renderPlanTable(null, true);
     };
 
     window.onSortSelectChange = function (val) {
       const [key, dir] = String(val || 'name:asc').split(':');
       state.planSort = { key: key || 'name', dir: dir === 'desc' ? 'desc' : 'asc' };
+      renderPlanTable(null, true);
+    };
+
+    window.changePlanPageSize = function (val) {
+      state.planPagination.pageSize = val === 'all' ? 'all' : (parseInt(val, 10) || 25);
+      state.planPagination.page = 1;
       renderPlanTable();
     };
 
-    window.renderPlanTable = function (allItemsInput) {
+    window.goToPlanPage = function (targetPage) {
+      state.planPagination.page = Math.max(1, parseInt(targetPage, 10) || 1);
+      renderPlanTable();
+      document.getElementById('plan-table-wrap')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
+    window.renderPlanTable = function (allItemsInput, resetPage = false) {
+      if (resetPage) state.planPagination.page = 1;
       const allItems = allItemsInput || getComputedItems();
       const filtered = getFilteredPlanItems(allItems);
       updateSortIndicators();
       document.getElementById('plan-filter-count').textContent = `Menampilkan ${fmtNum(filtered.length)} dari ${fmtNum(allItems.length)} item`;
+
+      // Tampilkan tanggal Stok Depo & Stok Gudang di header tabel
+      const depoDateEl = document.getElementById('th-depo-date');
+      const whDateEl = document.getElementById('th-wh-date');
+      if (depoDateEl) depoDateEl.textContent = formatHeaderStockDate(state.depo);
+      if (whDateEl) whDateEl.textContent = formatHeaderStockDate(state.warehouse);
 
       const emptyEl = document.getElementById('plan-empty-state');
       const wrapEl = document.getElementById('plan-table-wrap');
@@ -2589,10 +2689,46 @@
       emptyEl.classList.add('hidden');
       wrapEl.classList.remove('hidden');
 
+      const totalFiltered = filtered.length;
+      const pageSize = state.planPagination.pageSize;
+      const isAll = pageSize === 'all';
+      const totalPages = isAll ? 1 : Math.max(1, Math.ceil(totalFiltered / pageSize));
+      if (state.planPagination.page > totalPages) state.planPagination.page = totalPages;
+      if (state.planPagination.page < 1) state.planPagination.page = 1;
+
+      const startIdx = isAll ? 0 : (state.planPagination.page - 1) * pageSize;
+      const endIdx = isAll ? totalFiltered : Math.min(totalFiltered, startIdx + pageSize);
+      const slice = filtered.slice(startIdx, endIdx);
+
+      // Update pagination bar UI
+      const sizeSel = document.getElementById('plan-page-size');
+      if (sizeSel) sizeSel.value = String(pageSize);
+      const rangeEl = document.getElementById('plan-page-range');
+      if (rangeEl) {
+        rangeEl.textContent = totalFiltered === 0
+          ? '0 item'
+          : `Baris ${fmtNum(startIdx + 1)}–${fmtNum(endIdx)} dari ${fmtNum(totalFiltered)} item`;
+      }
+      const pageInfoEl = document.getElementById('plan-page-info');
+      if (pageInfoEl) pageInfoEl.textContent = `Hal ${state.planPagination.page} / ${totalPages}`;
+      const ctrlEl = document.getElementById('plan-page-controls');
+      if (ctrlEl) ctrlEl.classList.toggle('hidden', isAll || totalPages <= 1);
+      const btnFirst = document.getElementById('btn-page-first');
+      const btnPrev = document.getElementById('btn-page-prev');
+      const btnNext = document.getElementById('btn-page-next');
+      const btnLast = document.getElementById('btn-page-last');
+      if (btnFirst) btnFirst.disabled = state.planPagination.page <= 1;
+      if (btnPrev) btnPrev.disabled = state.planPagination.page <= 1;
+      if (btnNext) btnNext.disabled = state.planPagination.page >= totalPages;
+      if (btnLast) btnLast.disabled = state.planPagination.page >= totalPages;
+
       const reqItems = state.activeRequest?.items || {};
       const tbody = document.getElementById('plan-table-body');
-      const maxRender = 400;
-      const slice = filtered.slice(0, maxRender);
+
+      if (!slice.length) {
+        tbody.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-xs text-[var(--ink-secondary)]">Tidak ada item yang cocok dengan filter atau pencarian saat ini.</td></tr>`;
+        return;
+      }
 
       tbody.innerHTML = slice.map((x) => {
         const inReq = !!reqItems[x.key];
@@ -2667,7 +2803,7 @@
               </div>
             </td>
           </tr>`;
-      }).join('') + (filtered.length > maxRender ? `<tr><td colspan="10" class="py-3 text-center text-xs text-[var(--ink-secondary)]">Menampilkan ${maxRender} item pertama. Gunakan pencarian atau filter golongan untuk menyaring lebih spesifik.</td></tr>` : '');
+      }).join('');
     };
 
     window.updateAbcVen = async function (key, kind, val) {
@@ -2973,14 +3109,14 @@
         { code: 'K26A0020', name: 'AMBROKSOL 15 mg/5 mL 60 mL SIRUP', stock: 4 },
         { code: 'ALK-0003', name: 'ALCOHOL SWABS ONEMED', stock: 300 }
       ]});
-      await saveDoc('depo', { fileName: 'Simulasi_Stok_Depo.xlsx', updatedAt: now, count: 5, items: [
+      await saveDoc('depo', { fileName: 'Simulasi_Stok_Depo.xlsx', updatedAt: now, dataDate: '17 Des 2026', count: 5, items: [
         { code: 'K17A0034', name: 'AMLODIPIN 10 mg TABLET', unit: 'TABLET', price: 110, stock: 210 },
         { code: 'K20A0029', name: 'AMINOLEBAN INFUS', unit: 'BOTOL', price: 82000, stock: 4 },
         { code: 'K06C0011', name: 'CEFTRIAXONE 1 g INJEKSI', unit: 'VIAL', price: 9500, stock: 12 },
         { code: 'K26A0020', name: 'AMBROKSOL 15 mg/5 mL 60 mL SIRUP', unit: 'BOTOL', price: 6500, stock: 0 },
         { code: 'ALK-0003', name: 'ALCOHOL SWABS ONEMED', unit: 'SACH', price: 85, stock: 600 }
       ]});
-      await saveDoc('warehouse', { fileName: 'Simulasi_Stok_Gudang.xlsx', updatedAt: now, count: 5, items: [
+      await saveDoc('warehouse', { fileName: 'Simulasi_Stok_Gudang.xlsx', updatedAt: now, dataDate: '17 Des 2026', count: 5, items: [
         { code: 'K17A0034', name: 'AMLODIPIN 10 mg TABLET', group: 'Obat', jenis: 'Obat', stock: 15000 },
         { code: 'K20A0029', name: 'AMINOLEBAN INFUS', group: 'Infus', jenis: 'Infus', stock: 81 },
         { code: 'K06C0011', name: 'CEFTRIAXONE 1 g INJEKSI', group: 'Injeksi', jenis: 'Injeksi', stock: 120 },
