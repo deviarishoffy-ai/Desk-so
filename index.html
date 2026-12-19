@@ -184,6 +184,33 @@
       border-right: 1px solid #BCE2F2;
     }
 
+    .sort-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 0;
+      font: inherit;
+      color: inherit;
+      text-align: inherit;
+      transition: opacity 150ms ease;
+    }
+    .sort-btn:hover { opacity: 0.78; }
+    .sort-ind {
+      display: inline-flex;
+      flex-direction: column;
+      font-size: 9px;
+      line-height: 1;
+      opacity: 0.45;
+      flex-shrink: 0;
+    }
+    .sort-ind.active {
+      opacity: 1;
+      font-size: 11px;
+    }
+
     .auth-canvas {
       background-color: #F6F9FB;
       background-image:
@@ -538,17 +565,13 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           <div class="lg:col-span-2">
-            <label for="filter-search" class="block text-xs font-medium text-[var(--ink-secondary)] mb-1">Cari Nama atau Kode Obat</label>
-            <input id="filter-search" type="search" placeholder="Ketik nama obat atau kode..." oninput="renderPlanTable()" class="m-input w-full" />
+            <label for="filter-search" class="block text-xs font-medium text-[var(--ink-secondary)] mb-1">Cari Nama Obat</label>
+            <input id="filter-search" type="search" placeholder="Ketik nama obat..." oninput="renderPlanTable()" class="m-input w-full" />
           </div>
           <div>
-            <label for="filter-category" class="block text-xs font-medium text-[var(--ink-secondary)] mb-1">Jenis / Kategori</label>
-            <select id="filter-category" onchange="renderPlanTable()" class="m-select w-full"></select>
-          </div>
-          <div>
-            <label for="filter-group" class="block text-xs font-medium text-[var(--ink-secondary)] mb-1">Bentuk Sediaan / Grup</label>
+            <label for="filter-group" class="block text-xs font-medium text-[var(--ink-secondary)] mb-1">Golongan (Group Gudang)</label>
             <select id="filter-group" onchange="renderPlanTable()" class="m-select w-full"></select>
           </div>
           <div>
@@ -596,6 +619,29 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex items-center gap-1.5">
+              <label for="filter-sort" class="text-xs font-medium text-[var(--ink-secondary)] whitespace-nowrap">Urutkan:</label>
+              <select id="filter-sort" onchange="onSortSelectChange(this.value)" class="m-select min-h-[40px] py-0 text-xs">
+                <option value="name:asc">Nama Obat (A &rarr; Z)</option>
+                <option value="name:desc">Nama Obat (Z &rarr; A)</option>
+                <option value="saranPermintaan:desc">Saran Permintaan (Terbesar)</option>
+                <option value="saranPermintaan:asc">Saran Permintaan (Terkecil)</option>
+                <option value="jumlahKebutuhan:desc">Jumlah Kebutuhan (Terbesar)</option>
+                <option value="jumlahKebutuhan:asc">Jumlah Kebutuhan (Terkecil)</option>
+                <option value="targetBulanan:desc">Rata-rata + Safety Stok (Terbesar)</option>
+                <option value="targetBulanan:asc">Rata-rata + Safety Stok (Terkecil)</option>
+                <option value="stokDepo:asc">Stok Depo (Terkecil)</option>
+                <option value="stokDepo:desc">Stok Depo (Terbesar)</option>
+                <option value="stokGudang:asc">Stok Gudang (Terkecil)</option>
+                <option value="stokGudang:desc">Stok Gudang (Terbesar)</option>
+                <option value="stokLalu:desc">Stok Bulan Lalu (Terbesar)</option>
+                <option value="stokLalu:asc">Stok Bulan Lalu (Terkecil)</option>
+                <option value="inQty:desc">Mutasi Masuk (Terbesar)</option>
+                <option value="outQty:desc">Mutasi Keluar (Terbesar)</option>
+                <option value="abc:asc">Prioritas ABC (A &rarr; C)</option>
+                <option value="ven:asc">Prioritas VEN (V &rarr; E &rarr; N)</option>
+              </select>
+            </div>
             <button type="button" onclick="exportPlanningExcel()" class="btn-pill btn-tint text-xs">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
@@ -612,39 +658,86 @@
         </div>
       </div>
 
-      <!-- Planning Table -->
-      <div class="m-card overflow-hidden">
-        <div id="plan-empty-state" class="hidden p-10 text-center space-y-3">
-          <p class="text-sm font-semibold text-[var(--ink)]">Belum ada data obat yang dapat ditampilkan</p>
-          <p class="text-xs text-[var(--ink-secondary)] max-w-md mx-auto">Unggah minimal satu file Excel Penjualan atau Stok Depo di tab Pusat Data, atau muat data contoh simulasi untuk mulai menghitung perencanaan.</p>
-          <div class="pt-1">
-            <button type="button" onclick="switchTab('data')" class="btn-pill btn-primary text-xs">Buka Pusat Data</button>
-          </div>
+      <!-- Empty State -->
+      <div id="plan-empty-state" class="hidden m-card p-10 text-center space-y-3">
+        <p class="text-sm font-semibold text-[var(--ink)]">Belum ada data obat yang dapat dihitung</p>
+        <p class="text-xs text-[var(--ink-secondary)]">Unggah minimal satu file Penjualan Bulanan atau Stok Depo di tab Pusat Data, atau muat Data Contoh Simulasi.</p>
+        <div class="flex justify-center gap-2 pt-1">
+          <button type="button" onclick="switchTab('data')" class="btn-pill btn-primary text-xs">Buka Pusat Data</button>
+          <button type="button" onclick="loadSimulationData()" class="btn-pill btn-tint text-xs">Muat Data Simulasi</button>
         </div>
+      </div>
 
-        <div id="plan-table-wrap" class="overflow-x-auto">
+      <!-- Planning Table -->
+      <div id="plan-table-wrap" class="m-card overflow-hidden">
+        <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse min-w-[1160px]">
             <thead>
               <tr class="bg-[#F4FAFD] border-b border-[var(--hairline)] text-[11px] font-semibold text-[var(--ink-secondary)]">
-                <th class="sticky-col py-3.5 px-4 min-w-[260px]">Nama Obat &amp; Penanda</th>
+                <th class="sticky-col py-3.5 px-4 min-w-[260px]">
+                  <button type="button" onclick="togglePlanSort('name')" class="sort-btn justify-between">
+                    <span>Nama Obat &amp; Penanda</span>
+                    <span id="sort-ind-name" class="sort-ind" aria-hidden="true">&#8597;</span>
+                  </button>
+                </th>
                 <th class="py-3.5 px-3 text-right min-w-[140px]">
-                  <div>Rata-rata + Safety Stok</div>
-                  <div id="th-sales-months" class="text-[10px] font-normal text-[var(--ink-muted)] mt-0.5">Penjualan Aktif</div>
+                  <button type="button" onclick="togglePlanSort('targetBulanan')" class="sort-btn justify-end">
+                    <div>
+                      <div>Rata-rata + Safety Stok</div>
+                      <div id="th-sales-months" class="text-[10px] font-normal text-[var(--ink-muted)] mt-0.5">Penjualan Aktif</div>
+                    </div>
+                    <span id="sort-ind-targetBulanan" class="sort-ind" aria-hidden="true">&#8597;</span>
+                  </button>
                 </th>
-                <th class="py-3.5 px-3 text-right min-w-[95px]">Stok Bulan Lalu</th>
+                <th class="py-3.5 px-3 text-right min-w-[95px]">
+                  <button type="button" onclick="togglePlanSort('stokLalu')" class="sort-btn justify-end">
+                    <span>Stok Bulan Lalu</span>
+                    <span id="sort-ind-stokLalu" class="sort-ind" aria-hidden="true">&#8597;</span>
+                  </button>
+                </th>
                 <th class="col-kebutuhan-th py-3.5 px-3 text-right min-w-[120px]">
-                  <div>Jumlah Kebutuhan</div>
-                  <div class="text-[10px] font-normal opacity-80">Patokan Tetap 1 Bln</div>
+                  <button type="button" onclick="togglePlanSort('jumlahKebutuhan')" class="sort-btn justify-end">
+                    <div>
+                      <div>Jumlah Kebutuhan</div>
+                      <div class="text-[10px] font-normal opacity-80">Patokan Tetap 1 Bln</div>
+                    </div>
+                    <span id="sort-ind-jumlahKebutuhan" class="sort-ind" aria-hidden="true">&#8597;</span>
+                  </button>
                 </th>
-                <th class="py-3.5 px-3 text-right min-w-[145px]">Mutasi (Masuk / Keluar)</th>
+                <th class="py-3.5 px-3 text-right min-w-[145px]">
+                  <button type="button" onclick="togglePlanSort('inQty')" class="sort-btn justify-end">
+                    <span>Mutasi (Masuk / Keluar)</span>
+                    <span id="sort-ind-inQty" class="sort-ind" aria-hidden="true">&#8597;</span>
+                  </button>
+                </th>
                 <th class="col-saran-th py-3.5 px-3 text-right min-w-[130px]">
-                  <div>Saran Permintaan</div>
-                  <div class="text-[10px] font-normal opacity-90">Kebutuhan - In + Out</div>
+                  <button type="button" onclick="togglePlanSort('saranPermintaan')" class="sort-btn justify-end">
+                    <div>
+                      <div>Saran Permintaan</div>
+                      <div class="text-[10px] font-normal opacity-90">Kebutuhan - In + Out</div>
+                    </div>
+                    <span id="sort-ind-saranPermintaan" class="sort-ind" aria-hidden="true">&#8597;</span>
+                  </button>
                 </th>
-                <th class="py-3.5 px-3 text-right min-w-[115px]">Stok Depo</th>
-                <th class="py-3.5 px-3 text-right min-w-[100px]">Stok Gudang</th>
+                <th class="py-3.5 px-3 text-right min-w-[115px]">
+                  <button type="button" onclick="togglePlanSort('stokDepo')" class="sort-btn justify-end">
+                    <span>Stok Depo</span>
+                    <span id="sort-ind-stokDepo" class="sort-ind" aria-hidden="true">&#8597;</span>
+                  </button>
+                </th>
+                <th class="py-3.5 px-3 text-right min-w-[100px]">
+                  <button type="button" onclick="togglePlanSort('stokGudang')" class="sort-btn justify-end">
+                    <span>Stok Gudang</span>
+                    <span id="sort-ind-stokGudang" class="sort-ind" aria-hidden="true">&#8597;</span>
+                  </button>
+                </th>
                 <th class="py-3.5 px-3 text-center min-w-[115px]">Aksi</th>
-                <th class="py-3.5 px-3 text-center min-w-[125px]">ABC / VEN</th>
+                <th class="py-3.5 px-3 text-center min-w-[125px]">
+                  <button type="button" onclick="togglePlanSort('abc')" class="sort-btn justify-center">
+                    <span>ABC / VEN</span>
+                    <span id="sort-ind-abc" class="sort-ind" aria-hidden="true">&#8597;</span>
+                  </button>
+                </th>
               </tr>
             </thead>
             <tbody id="plan-table-body" class="divide-y divide-[var(--hairline)] text-xs"></tbody>
@@ -771,8 +864,6 @@
           class="w-10 h-10 rounded-full text-[var(--ink-secondary)] hover:bg-[var(--surface-tint)] flex items-center justify-center text-xl leading-none shrink-0">&times;</button>
       </div>
 
-      <div id="mapping-fifo-banner" class="hidden rounded-xl bg-[var(--warn-bg)] border border-[#F3D79B] p-3.5 text-xs text-[var(--warn-text)]"></div>
-
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-2xl bg-[var(--surface-tint)] border border-[var(--hairline)] p-3.5">
         <div>
           <label for="map-sheet-select" class="block text-xs font-medium text-[var(--ink-secondary)] mb-1">Sheet Excel</label>
@@ -785,14 +876,6 @@
       </div>
 
       <div id="mapping-fields-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-
-      <!-- Sales price mode option -->
-      <div id="mapping-sales-options" class="hidden rounded-xl bg-[var(--surface-tint)] border border-[var(--hairline)] p-3.5 text-xs">
-        <label class="inline-flex items-center gap-2 cursor-pointer">
-          <input id="map-price-is-total" type="checkbox" class="w-4 h-4 rounded accent-[var(--primary-action)]" />
-          <span>Kolom Harga adalah <strong>Total Nilai Penjualan / Harga Pokok</strong> (otomatis dibagi QTY untuk mendapat harga satuan)</span>
-        </label>
-      </div>
 
       <!-- Distribusi options & live preview -->
       <div id="mapping-inout-options" class="hidden rounded-xl bg-[var(--surface-tint)] border border-[var(--hairline)] p-3.5 space-y-2.5 text-xs">
@@ -986,7 +1069,8 @@
       dataReady: false,
       activeRequest: defaultReq(),
       requestHistory: [],
-      pendingUpload: null
+      pendingUpload: null,
+      planSort: { key: 'name', dir: 'asc' }
     };
 
     // ==================== AUTH HELPERS ====================
@@ -1861,19 +1945,6 @@
       sheetSel.innerHTML = pu.wb.SheetNames.map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join('');
       sheetSel.value = pu.sheetName;
 
-      const fifoBanner = document.getElementById('mapping-fifo-banner');
-      if (pu.targetType === 'sales_new') {
-        const filled = state.salesMonths.filter(Boolean);
-        if (filled.length === 3) {
-          fifoBanner.innerHTML = `<strong>Mode Bergulir Otomatis (Rolling FIFO):</strong> 3 slot bulan sudah terisi. Menyimpan file ini akan otomatis menghapus <strong>${esc(state.salesMonths[0].label)}</strong> (terlama), menggeser 2 bulan terakhir, dan menempatkan file baru di Slot 3.`;
-          fifoBanner.classList.remove('hidden');
-        } else {
-          fifoBanner.classList.add('hidden');
-        }
-      } else {
-        fifoBanner.classList.add('hidden');
-      }
-
       loadSheetForMapping(true);
       document.getElementById('modal-mapping').classList.remove('hidden');
     }
@@ -1918,17 +1989,6 @@
             </select>
           </div>`;
       }).join('');
-
-      // Sales price-is-total auto check
-      const salesOpts = document.getElementById('mapping-sales-options');
-      if (pu.targetType === 'sales_new') {
-        salesOpts.classList.remove('hidden');
-        const priceIdx = parseInt(document.getElementById('map-col-price')?.value ?? '-1', 10);
-        const priceHeader = priceIdx >= 0 ? headers[priceIdx].toLowerCase() : '';
-        document.getElementById('map-price-is-total').checked = /(pokok|kotor|total|nilai|omset)/.test(priceHeader);
-      } else {
-        salesOpts.classList.add('hidden');
-      }
 
       // Inout preview
       const inoutOpts = document.getElementById('mapping-inout-options');
@@ -2063,7 +2123,8 @@
           const idxQty = getIdx('qty');
           if (idxQty < 0) throw new Error('Kolom Jumlah Terjual (QTY) wajib dipilih.');
           const idxCode = getIdx('code'), idxJenis = getIdx('jenis'), idxRetur = getIdx('retur'), idxUnit = getIdx('unit'), idxPrice = getIdx('price');
-          const priceIsTotal = !!document.getElementById('map-price-is-total')?.checked;
+          const priceHeader = idxPrice >= 0 ? String(pu.headers?.[idxPrice] || '').toLowerCase() : '';
+          const priceIsTotal = /(pokok|kotor|total|nilai|omset)/.test(priceHeader);
 
           const map = new Map();
           for (let r = pu.headerIdx + 1; r < pu.aoa.length; r++) {
@@ -2115,24 +2176,37 @@
           const idxCode = getIdx('code'), idxJenis = getIdx('jenis'), idxUnit = getIdx('unit'), idxPrice = getIdx('price');
 
           const map = new Map();
+          let activeSectionGroup = '';
           for (let r = pu.headerIdx + 1; r < pu.aoa.length; r++) {
             const row = pu.aoa[r] || [];
             const rawName = String(row[idxName] ?? '').trim();
             const rawCode = idxCode >= 0 ? String(row[idxCode] ?? '').trim() : '';
+
+            // Deteksi baris judul grup Medify (kolom pertama berisi nama grup, kolom nama barang kosong)
+            if (!rawName && !rawCode) {
+              const firstCell = String(row[0] ?? '').trim();
+              if (firstCell && !/^[\d.,\-\s]+$/.test(firstCell) && !/^(no|total|grand total|subtotal)$/i.test(firstCell)) {
+                activeSectionGroup = firstCell;
+              }
+              continue;
+            }
             if (isSummaryRow(rawName, rawCode)) continue;
 
             const stock = parseNum(row[idxStock]);
-            const rawJenis = idxJenis >= 0 ? String(row[idxJenis] ?? '').trim() : '';
+            const cellGroup = idxJenis >= 0 ? String(row[idxJenis] ?? '').trim() : '';
+            const rawJenis = cellGroup || activeSectionGroup;
+            if (cellGroup) activeSectionGroup = cellGroup;
             const rawUnit = idxUnit >= 0 ? String(row[idxUnit] ?? '').trim() : '';
             const rawPrice = idxPrice >= 0 ? parseNum(row[idxPrice]) : 0;
 
             const key = normalizeKey(rawName);
             if (!map.has(key)) {
-              map.set(key, { name: rawName, code: rawCode, jenis: rawJenis, unit: rawUnit, stock, price: rawPrice });
+              map.set(key, { name: rawName, code: rawCode, group: rawJenis, jenis: rawJenis, unit: rawUnit, stock, price: rawPrice });
             } else {
               const ex = map.get(key);
               ex.stock += stock; // sum multi-batch
               if (!ex.code && rawCode) ex.code = rawCode;
+              if (!ex.group && rawJenis) { ex.group = rawJenis; ex.jenis = rawJenis; }
               if (!ex.unit && rawUnit) ex.unit = rawUnit;
               if (!ex.price && rawPrice) ex.price = rawPrice;
             }
@@ -2168,7 +2242,7 @@
         let key = (cleanCode && codeToKey.get(cleanCode)) || nameKey;
         if (!byKey.has(key)) {
           byKey.set(key, {
-            key, name: rawName, code: cleanCode, rawJenis: '', unit: 'Unit', price: 0,
+            key, name: rawName, code: cleanCode, whGroup: '', depoGroup: '', salesJenis: '', unit: 'Unit', price: 0,
             mQty: [0, 0, 0], stokDepo: 0, stokLalu: 0, stokGudang: 0,
             inQty: 0, outQty: 0, inFrom: {}, outTo: {}
           });
@@ -2186,7 +2260,8 @@
           const it = resolveItem(r.name, r.code);
           if (!it) return;
           it.mQty[mIdx] += parseNum(r.qty);
-          if (r.jenis && !it.rawJenis) it.rawJenis = r.jenis;
+          const sJenis = String(r.group || r.jenis || '').trim();
+          if (sJenis && !it.salesJenis) it.salesJenis = sJenis;
           if (r.unit && it.unit === 'Unit') it.unit = r.unit;
           if (r.price > 0 && !it.price) it.price = parseNum(r.price);
         });
@@ -2197,7 +2272,8 @@
         const it = resolveItem(r.name, r.code);
         if (!it) return;
         it.stokDepo = parseNum(r.stock);
-        if (r.jenis && !it.rawJenis) it.rawJenis = r.jenis;
+        const dGrp = String(r.group || r.jenis || '').trim();
+        if (dGrp && !it.depoGroup) it.depoGroup = dGrp;
         if (r.unit) it.unit = r.unit;
         if (r.price > 0) it.price = parseNum(r.price);
       });
@@ -2209,12 +2285,13 @@
         it.stokLalu = parseNum(r.stock);
       });
 
-      // 4. Warehouse stock
+      // 4. Warehouse stock (Prioritas utama untuk Golongan / Group)
       (state.warehouse?.items || []).forEach((r) => {
         const it = resolveItem(r.name, r.code);
         if (!it) return;
         it.stokGudang = parseNum(r.stock);
-        if (r.jenis && !it.rawJenis) it.rawJenis = r.jenis;
+        const wGrp = String(r.group || r.jenis || '').trim();
+        if (wGrp) it.whGroup = wGrp;
         if (r.unit && it.unit === 'Unit') it.unit = r.unit;
         if (r.price > 0 && !it.price) it.price = parseNum(r.price);
       });
@@ -2234,8 +2311,10 @@
       const leadTime = Number(state.settings.leadTime) || 1;
 
       const list = Array.from(byKey.values()).map((it) => {
-        const category = inferItemCategory(it.rawJenis, it.code, it.name);
-        const group = inferDosageGroup(it.name, category);
+        const rawGroup = it.whGroup || it.depoGroup || it.salesJenis || '';
+        const group = rawGroup || 'Tanpa Group';
+        const category = inferItemCategory(rawGroup, it.code, it.name);
+        const dosageGroup = inferDosageGroup(it.name, category);
 
         // Average ONLY over active months (> 0)
         const activeMonths = it.mQty.filter((q) => q > 0);
@@ -2263,12 +2342,12 @@
         else if (saranPermintaan > 0 && it.stokGudang < saranPermintaan) gudangStatus = 'limited';
 
         const metricVal = it.price > 0 ? avgBulanan * it.price : avgBulanan;
-        const autoVEN = inferDefaultVEN(it.name, category, group);
+        const autoVEN = inferDefaultVEN(it.name, category, dosageGroup);
         const ven = state.venMap[it.key] || autoVEN;
 
         return {
           ...it,
-          category, group,
+          category, group, dosageGroup,
           activeMonthCount, avgBulanan, avgHarian,
           targetBulanan, jumlahKebutuhan, saranPermintaan,
           statusStok, gudangStatus, metricVal,
@@ -2366,25 +2445,17 @@
       const allItems = getComputedItems();
       document.getElementById('badge-plan-count').textContent = fmtNum(allItems.length);
 
-      const monthLabels = state.salesMonths.map((m, i) => m ? m.label.split(' ')[0] : `Bln ${i + 1}`).join(' / ');
-      document.getElementById('th-sales-months').textContent = monthLabels;
-
-      // Populate category & group dropdowns preserving selection
-      const catSel = document.getElementById('filter-category');
-      const prevCat = catSel.value || 'Obat';
-      const catCounts = {};
-      allItems.forEach((x) => { catCounts[x.category] = (catCounts[x.category] || 0) + 1; });
-      const cats = Object.keys(catCounts).sort();
-      catSel.innerHTML = `<option value="all">Semua Jenis (${allItems.length})</option>` +
-        cats.map((c) => `<option value="${esc(c)}">${esc(c)} (${catCounts[c]})</option>`).join('');
-      catSel.value = cats.includes(prevCat) ? prevCat : 'all';
-
+      // Populate Golongan (Group Stok Gudang) dropdown preserving selection
       const grpSel = document.getElementById('filter-group');
       const prevGrp = grpSel.value || 'all';
       const grpCounts = {};
       allItems.forEach((x) => { grpCounts[x.group] = (grpCounts[x.group] || 0) + 1; });
-      const grps = Object.keys(grpCounts).sort();
-      grpSel.innerHTML = `<option value="all">Semua Bentuk (${allItems.length})</option>` +
+      const grps = Object.keys(grpCounts).sort((a, b) => {
+        if (a === 'Tanpa Group') return 1;
+        if (b === 'Tanpa Group') return -1;
+        return a.localeCompare(b, 'id');
+      });
+      grpSel.innerHTML = `<option value="all">Semua Golongan (${allItems.length})</option>` +
         grps.map((g) => `<option value="${esc(g)}">${esc(g)} (${grpCounts[g]})</option>`).join('');
       grpSel.value = grps.includes(prevGrp) ? prevGrp : 'all';
 
@@ -2419,7 +2490,7 @@
       const ven = document.getElementById('filter-ven')?.value || 'all';
       const hidePassive = !!document.getElementById('filter-hide-passive')?.checked;
 
-      return allItems.filter((x) => {
+      const filtered = allItems.filter((x) => {
         if (hidePassive && x.avgBulanan === 0 && x.stokDepo === 0 && x.inQty === 0 && x.outQty === 0) return false;
         if (q && !x.name.toLowerCase().includes(q) && !x.code.toLowerCase().includes(q)) return false;
         if (cat !== 'all' && x.category !== cat) return false;
@@ -2435,11 +2506,77 @@
         if (st === 'has_out' && x.outQty <= 0) return false;
         return true;
       });
+
+      return sortPlanItems(filtered);
     }
+
+    function sortPlanItems(list) {
+      const { key, dir } = state.planSort || { key: 'name', dir: 'asc' };
+      const mult = dir === 'desc' ? -1 : 1;
+      const venRank = { V: 1, E: 2, N: 3 };
+      const abcRank = { A: 1, B: 2, C: 3 };
+
+      return [...list].sort((a, b) => {
+        let cmp = 0;
+        if (key === 'name') {
+          cmp = a.name.localeCompare(b.name, 'id', { sensitivity: 'base' });
+        } else if (key === 'abc') {
+          cmp = (abcRank[a.abc] || 9) - (abcRank[b.abc] || 9);
+          if (cmp === 0) cmp = (venRank[a.ven] || 9) - (venRank[b.ven] || 9);
+        } else if (key === 'ven') {
+          cmp = (venRank[a.ven] || 9) - (venRank[b.ven] || 9);
+          if (cmp === 0) cmp = (abcRank[a.abc] || 9) - (abcRank[b.abc] || 9);
+        } else {
+          cmp = (Number(a[key]) || 0) - (Number(b[key]) || 0);
+        }
+        if (cmp === 0) return a.name.localeCompare(b.name, 'id', { sensitivity: 'base' });
+        return cmp * mult;
+      });
+    }
+
+    function updateSortIndicators() {
+      const { key, dir } = state.planSort || { key: 'name', dir: 'asc' };
+      const keys = ['name', 'targetBulanan', 'stokLalu', 'jumlahKebutuhan', 'inQty', 'saranPermintaan', 'stokDepo', 'stokGudang', 'abc'];
+      keys.forEach((k) => {
+        const el = document.getElementById(`sort-ind-${k}`);
+        if (!el) return;
+        if (k === key) {
+          el.textContent = dir === 'asc' ? '▲' : '▼';
+          el.classList.add('active');
+        } else {
+          el.textContent = '↕';
+          el.classList.remove('active');
+        }
+      });
+
+      const sel = document.getElementById('filter-sort');
+      if (sel) {
+        const val = `${key}:${dir}`;
+        if (Array.from(sel.options).some((o) => o.value === val)) sel.value = val;
+      }
+    }
+
+    window.togglePlanSort = function (key) {
+      if (state.planSort.key === key) {
+        state.planSort.dir = state.planSort.dir === 'asc' ? 'desc' : 'asc';
+      } else {
+        // Default: alfabetis & stok menipis mulai dari terkecil (asc), angka kebutuhan/saran mulai dari terbesar (desc)
+        const defaultAsc = key === 'name' || key === 'stokDepo' || key === 'stokGudang' || key === 'abc' || key === 'ven';
+        state.planSort = { key, dir: defaultAsc ? 'asc' : 'desc' };
+      }
+      renderPlanTable();
+    };
+
+    window.onSortSelectChange = function (val) {
+      const [key, dir] = String(val || 'name:asc').split(':');
+      state.planSort = { key: key || 'name', dir: dir === 'desc' ? 'desc' : 'asc' };
+      renderPlanTable();
+    };
 
     window.renderPlanTable = function (allItemsInput) {
       const allItems = allItemsInput || getComputedItems();
       const filtered = getFilteredPlanItems(allItems);
+      updateSortIndicators();
       document.getElementById('plan-filter-count').textContent = `Menampilkan ${fmtNum(filtered.length)} dari ${fmtNum(allItems.length)} item`;
 
       const emptyEl = document.getElementById('plan-empty-state');
@@ -2469,78 +2606,68 @@
 
         const inFromText = Object.entries(x.inFrom).map(([u, q]) => `dr ${u} (${fmtNum(q)})`).join(', ');
         const outToText = Object.entries(x.outTo).map(([u, q]) => `ke ${u} (${fmtNum(q)})`).join(', ');
-        const mBreakdown = `${fmtNum(x.mQty[0])} / ${fmtNum(x.mQty[1])} / ${fmtNum(x.mQty[2])}${x.activeMonthCount > 0 ? ` (÷${x.activeMonthCount})` : ''}`;
+        const mutasiTitle = [inFromText, outToText].filter(Boolean).join(' | ');
+        const salesTitle = `Rata-rata: ${fmtNum(Math.round(x.avgBulanan))} (${fmtNum(x.mQty[0])} / ${fmtNum(x.mQty[1])} / ${fmtNum(x.mQty[2])})`;
+        const statusBadges = [
+          x.gudangStatus === 'empty' ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--crit-bg)] text-[var(--crit-text)]">Gudang Kosong</span>` : '',
+          x.gudangStatus === 'limited' ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--warn-bg)] text-[var(--warn-text)]">Gudang Terbatas</span>` : '',
+          x.inQty > 0 ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--safe-bg)] text-[var(--safe-text)]">Baru Datang</span>` : '',
+          x.outQty > 0 ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--surface-tint)] text-[var(--info-text)]">Mutasi Depo</span>` : ''
+        ].filter(Boolean).join('');
 
         return `
           <tr class="hover:bg-[#F9FCFE]">
-            <td class="sticky-col py-3 px-4 align-top">
-              <div class="font-semibold text-[var(--ink)] leading-snug">${esc(x.name)}</div>
-              <div class="flex flex-wrap items-center gap-1.5 mt-1 text-[10px]">
-                ${x.code ? `<span class="px-1.5 py-0.5 rounded bg-[var(--canvas)] border border-[var(--hairline)] font-mono text-[var(--ink-secondary)]">${esc(x.code)}</span>` : ''}
-                <span class="px-1.5 py-0.5 rounded bg-[var(--surface-tint)] text-[var(--info-text)] font-medium">${esc(x.group)}</span>
-                <span class="text-[var(--ink-muted)]">${esc(x.unit)}${x.price > 0 ? ` &middot; ${fmtRp(x.price)}` : ''}</span>
+            <td class="sticky-col py-2 px-3.5 align-middle max-w-[270px]">
+              <div class="font-semibold text-[var(--ink)] truncate" title="${esc(x.name)}">${esc(x.name)}</div>
+              ${statusBadges ? `<div class="flex flex-wrap gap-1 mt-1">${statusBadges}</div>` : ''}
+            </td>
+
+            <td class="py-2 px-3 text-right align-middle tabular-nums font-semibold text-[var(--ink)]" title="${esc(salesTitle)}">${fmtNum(x.targetBulanan)}</td>
+
+            <td class="py-2 px-3 text-right align-middle tabular-nums text-[var(--ink-secondary)]">${fmtNum(x.stokLalu)}</td>
+
+            <td class="col-kebutuhan-td py-2 px-3 text-right align-middle tabular-nums text-sm font-bold text-[#004E70]">${fmtNum(x.jumlahKebutuhan)}</td>
+
+            <td class="py-2 px-3 text-right align-middle tabular-nums" title="${esc(mutasiTitle || 'Tidak ada mutasi')}">
+              <div class="inline-flex items-center justify-end gap-2">
+                <span class="font-semibold text-[var(--safe-text)]">+${fmtNum(x.inQty)}</span>
+                <span class="font-semibold text-[var(--warn-text)]">-${fmtNum(x.outQty)}</span>
               </div>
-              <div class="flex flex-wrap gap-1 mt-1.5">
-                ${x.gudangStatus === 'empty' ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--crit-bg)] text-[var(--crit-text)]">Gudang Kosong</span>` : ''}
-                ${x.gudangStatus === 'limited' ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--warn-bg)] text-[var(--warn-text)]">Gudang Terbatas</span>` : ''}
-                ${x.inQty > 0 ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--safe-bg)] text-[var(--safe-text)]">Baru Datang</span>` : ''}
-                ${x.outQty > 0 ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--surface-tint)] text-[var(--info-text)]">Mutasi Depo</span>` : ''}
+              ${mutasiTitle ? `<div class="text-[10px] text-[var(--ink-muted)] truncate max-w-[140px] ml-auto">${esc(mutasiTitle)}</div>` : ''}
+            </td>
+
+            <td class="col-saran-td py-2 px-3 text-right align-middle tabular-nums text-base font-bold text-[var(--primary-hover)]">${fmtNum(x.saranPermintaan)}</td>
+
+            <td class="py-2 px-3 text-right align-middle tabular-nums">
+              <div class="inline-flex items-center justify-end gap-1.5">
+                <span class="font-semibold text-[var(--ink)]">${fmtNum(x.stokDepo)}</span>
+                <span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold ${stokBadge}">${x.statusStok}</span>
               </div>
             </td>
 
-            <td class="py-3 px-3 text-right align-top tabular-nums">
-              <div class="font-semibold text-[var(--ink)]">${fmtNum(x.targetBulanan)}</div>
-              <div class="text-[10px] text-[var(--ink-secondary)] mt-0.5">Rata: ${fmtNum(Math.round(x.avgBulanan))}</div>
-              <div class="text-[10px] text-[var(--ink-muted)]">${mBreakdown}</div>
-            </td>
+            <td class="py-2 px-3 text-right align-middle tabular-nums font-semibold ${x.stokGudang <= 0 ? 'text-[var(--crit-text)]' : 'text-[var(--ink)]'}">${fmtNum(x.stokGudang)}</td>
 
-            <td class="py-3 px-3 text-right align-top tabular-nums text-[var(--ink-secondary)]">${fmtNum(x.stokLalu)}</td>
-
-            <td class="col-kebutuhan-td py-3 px-3 text-right align-top tabular-nums">
-              <div class="text-sm font-bold text-[#004E70]">${fmtNum(x.jumlahKebutuhan)}</div>
-              <div class="text-[10px] text-[var(--ink-secondary)]">Tetap 1 Bln</div>
-            </td>
-
-            <td class="py-3 px-3 text-right align-top tabular-nums">
-              <div class="font-semibold text-[var(--safe-text)]">+${fmtNum(x.inQty)}</div>
-              ${inFromText ? `<div class="text-[10px] text-[var(--ink-muted)] leading-tight">${esc(inFromText)}</div>` : ''}
-              <div class="font-semibold text-[var(--warn-text)] mt-0.5">-${fmtNum(x.outQty)}</div>
-              ${outToText ? `<div class="text-[10px] text-[var(--ink-muted)] leading-tight">${esc(outToText)}</div>` : ''}
-            </td>
-
-            <td class="col-saran-td py-3 px-3 text-right align-top tabular-nums">
-              <div class="text-base font-bold text-[var(--primary-hover)]">${fmtNum(x.saranPermintaan)}</div>
-              ${x.price > 0 && x.saranPermintaan > 0 ? `<div class="text-[10px] text-[var(--info-text)]">${fmtRp(x.saranPermintaan * x.price)}</div>` : ''}
-            </td>
-
-            <td class="py-3 px-3 text-right align-top tabular-nums">
-              <div class="font-semibold text-[var(--ink)]">${fmtNum(x.stokDepo)}</div>
-              <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${stokBadge}">${x.statusStok}</span>
-            </td>
-
-            <td class="py-3 px-3 text-right align-top tabular-nums font-semibold ${x.stokGudang <= 0 ? 'text-[var(--crit-text)]' : 'text-[var(--ink)]'}">${fmtNum(x.stokGudang)}</td>
-
-            <td class="py-3 px-3 text-center align-top">
+            <td class="py-2 px-3 text-center align-middle">
               <button type="button" onclick="toggleInReq('${esc(x.key)}')"
-                class="btn-pill min-h-[36px] px-3.5 text-[11px] ${inReq ? 'bg-[var(--safe-text)] text-white hover:bg-[#0B5538]' : 'btn-tint'}">
+                class="btn-pill min-h-[30px] px-3 text-[11px] ${inReq ? 'bg-[var(--safe-text)] text-white hover:bg-[#0B5538]' : 'btn-tint'}">
                 ${inReq ? 'Di Daftar' : 'Masukkan'}
               </button>
             </td>
 
-            <td class="py-3 px-3 text-center align-top">
+            <td class="py-2 px-3 text-center align-middle">
               <div class="flex items-center justify-center gap-1">
                 <select aria-label="Kelas ABC ${esc(x.name)}" onchange="updateAbcVen('${esc(x.key)}', 'abc', this.value)"
-                  class="rounded-lg border border-[var(--hairline-strong)] bg-white px-1.5 py-1 text-[11px] font-semibold text-[var(--ink)]">
+                  class="rounded-lg border border-[var(--hairline-strong)] bg-white px-1.5 py-0.5 text-[11px] font-semibold text-[var(--ink)]">
                   ${['A', 'B', 'C'].map((v) => `<option value="${v}" ${x.abc === v ? 'selected' : ''}>${v}</option>`).join('')}
                 </select>
                 <select aria-label="Kelas VEN ${esc(x.name)}" onchange="updateAbcVen('${esc(x.key)}', 'ven', this.value)"
-                  class="rounded-lg border border-[var(--hairline-strong)] bg-white px-1.5 py-1 text-[11px] font-semibold text-[var(--ink)]">
+                  class="rounded-lg border border-[var(--hairline-strong)] bg-white px-1.5 py-0.5 text-[11px] font-semibold text-[var(--ink)]">
                   ${['V', 'E', 'N'].map((v) => `<option value="${v}" ${x.ven === v ? 'selected' : ''}>${v}</option>`).join('')}
                 </select>
               </div>
             </td>
           </tr>`;
-      }).join('') + (filtered.length > maxRender ? `<tr><td colspan="10" class="py-3 text-center text-xs text-[var(--ink-secondary)]">Menampilkan ${maxRender} item pertama. Gunakan pencarian atau filter bentuk sediaan untuk menyaring lebih spesifik.</td></tr>` : '');
+      }).join('') + (filtered.length > maxRender ? `<tr><td colspan="10" class="py-3 text-center text-xs text-[var(--ink-secondary)]">Menampilkan ${maxRender} item pertama. Gunakan pencarian atau filter golongan untuk menyaring lebih spesifik.</td></tr>` : '');
     };
 
     window.updateAbcVen = async function (key, kind, val) {
@@ -2854,11 +2981,11 @@
         { code: 'ALK-0003', name: 'ALCOHOL SWABS ONEMED', unit: 'SACH', price: 85, stock: 600 }
       ]});
       await saveDoc('warehouse', { fileName: 'Simulasi_Stok_Gudang.xlsx', updatedAt: now, count: 5, items: [
-        { code: 'K17A0034', name: 'AMLODIPIN 10 mg TABLET', stock: 15000 },
-        { code: 'K20A0029', name: 'AMINOLEBAN INFUS', stock: 81 },
-        { code: 'K06C0011', name: 'CEFTRIAXONE 1 g INJEKSI', stock: 120 },
-        { code: 'K26A0020', name: 'AMBROKSOL 15 mg/5 mL 60 mL SIRUP', stock: 0 },
-        { code: 'ALK-0003', name: 'ALCOHOL SWABS ONEMED', stock: 25000 }
+        { code: 'K17A0034', name: 'AMLODIPIN 10 mg TABLET', group: 'Obat', jenis: 'Obat', stock: 15000 },
+        { code: 'K20A0029', name: 'AMINOLEBAN INFUS', group: 'Infus', jenis: 'Infus', stock: 81 },
+        { code: 'K06C0011', name: 'CEFTRIAXONE 1 g INJEKSI', group: 'Injeksi', jenis: 'Injeksi', stock: 120 },
+        { code: 'K26A0020', name: 'AMBROKSOL 15 mg/5 mL 60 mL SIRUP', group: 'Sirup', jenis: 'Sirup', stock: 0 },
+        { code: 'ALK-0003', name: 'ALCOHOL SWABS ONEMED', group: 'Alkes', jenis: 'Alkes', stock: 25000 }
       ]});
       setSyncStatus(storageMode);
       showToast('Data simulasi 3 bulan berhasil dimuat.', 'success');
